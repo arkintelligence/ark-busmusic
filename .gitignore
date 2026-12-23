@@ -1,0 +1,42 @@
+# Only the application, build inputs and setup guide belong in this repository.
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/vite.config.mjs
+!/src/
+!/public/
+
+# Ship only assets used by the player. Track artwork loads from YouTube.
+/public/*
+!/public/ark.png
+!/public/manifest.webmanifest
+!/public/fonts/
+!/public/journey/
+!/public/media/
+/public/covers/
+
+# Keep local files out of tracked folders as well.
+node_modules/
+dist/
+.vite/
+coverage/
+.env*
+*.local
+*.log
+*.tsbuildinfo
+*.zip
+*.bak
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.openai/
+.codex/
+.agents/
+AGENTS.md
