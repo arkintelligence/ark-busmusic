@@ -1,0 +1,5 @@
+{
+ "name":"Bus Driver by ARK Intelligence", "short_name":"ARK Bus", "start_url":"/",
+ "display":"standalone", "background_color":"#0a0a11","theme_color":"#101523",
+ "icons":[{"src":"/ark.png","type":"image/png","sizes":"500x500"}]
+}

@@ -1,0 +1,142 @@
+.ticket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: min(100%, 384px);
+  height: 100%;
+  min-height: 0;
+}
+
+.ticket__card {
+  position: relative;
+  flex: 1;
+  aspect-ratio: 9 / 16;
+  min-height: 0;
+  max-width: 100%;
+  /* At 2:1 the centered 948px paper still fits inside the 960px visible crop. */
+  max-height: min(768px, calc((100vw - 48px) * 2));
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 24px;
+  background: rgb(255 255 255 / 5%);
+}
+
+.ticket__card > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ticket__card img {
+  object-fit: cover;
+  animation: ticket-print 500ms ease;
+}
+
+.ticket__card :is(p, button) {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 11px;
+  color: rgb(255 255 255 / 45%);
+}
+
+.ticket__card:lang(en) :is(p, button) {
+  letter-spacing: 0.2em;
+}
+
+.ticket__card button {
+  color: rgb(255 255 255 / 60%);
+  transition: color 200ms;
+}
+
+.ticket__actions {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 10px;
+  width: 100%;
+}
+
+.ticket__actions button {
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 20px;
+  transition:
+    transform 200ms var(--ease-glide),
+    border-color 200ms,
+    color 200ms,
+    opacity 200ms;
+}
+
+.ticket__share {
+  background: white;
+  color: var(--dusk);
+  font-weight: 600;
+}
+
+.ticket__share:disabled {
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+.ticket__dismiss {
+  color: rgb(255 255 255 / 70%);
+  border: 1px solid rgb(255 255 255 / 15%);
+}
+
+@media (hover: hover) {
+  .ticket__share:hover {
+    transform: scale(1.02);
+  }
+  .ticket__card button:hover,
+  .ticket__dismiss:hover {
+    color: white;
+    border-color: rgb(255 255 255 / 30%);
+  }
+}
+
+.ticket__actions button:active {
+  transform: scale(0.95);
+}
+
+@media (max-height: 620px) {
+  .ticket {
+    width: min(100%, 672px);
+    flex-direction: row;
+    gap: 28px;
+  }
+
+  .ticket__card {
+    flex: none;
+    max-height: 100%;
+    width: min(calc((100dvh - 80px) * 9 / 16), 52%);
+  }
+
+  .ticket__actions {
+    width: 224px;
+    flex-shrink: 1;
+  }
+
+  .ticket__actions button {
+    padding-inline: 8px;
+  }
+}
+
+@keyframes ticket-print {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket__card img {
+    animation: none;
+  }
+}

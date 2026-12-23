@@ -1,0 +1,162 @@
+[
+  {
+    "slug": "90s-bus-driver-playlist",
+    "short": "90s",
+    "href": "/",
+    "locale": "en",
+    "playlistLabel": "90s Bus Driver Playlist",
+    "playlistRoad": "NH 48 · Delhi – Mumbai",
+    "heroLine": "All night on NH 48",
+    "count": 225
+  },
+  {
+    "slug": "bus-driver-ki-playlist",
+    "short": "Nostalgic",
+    "href": "/bus-driver-ki-playlist",
+    "locale": "en",
+    "playlistLabel": "Bus Driver Ki Playlist",
+    "playlistRoad": "NH 44 · Nagpur – Hyderabad",
+    "heroLine": "Bus Driver Ki Playlist",
+    "count": 54
+  },
+  {
+    "slug": "desh-bhakti-songs",
+    "short": "🇮🇳 15 Aug",
+    "href": "/desh-bhakti-songs",
+    "locale": "en",
+    "playlistLabel": "15 August — Desh Bhakti Songs",
+    "playlistRoad": "NH 44 · Srinagar – Kanyakumari",
+    "heroLine": "15 August — Desh Bhakti Songs",
+    "count": 157
+  },
+  {
+    "slug": "old-bhojpuri-songs",
+    "short": "Bhojpuri",
+    "href": "/old-bhojpuri-songs",
+    "locale": "en",
+    "playlistLabel": "Purana Bhojpuri",
+    "playlistRoad": "NH 19 · Varanasi – Patna",
+    "heroLine": "Purana Bhojpuri",
+    "count": 43
+  },
+  {
+    "slug": "bhojpuri-hit-songs",
+    "short": "Hitlist",
+    "href": "/bhojpuri-hit-songs",
+    "locale": "en",
+    "playlistLabel": "Bhojpuri Hitlist",
+    "playlistRoad": "NH 31 · Patna – Purnea",
+    "heroLine": "Bhojpuri Hitlist",
+    "count": 245
+  },
+  {
+    "slug": "punjabi-bus-driver-playlist",
+    "short": "Punjabi",
+    "href": "/punjabi-bus-driver-playlist",
+    "locale": "en",
+    "playlistLabel": "Punjabi Bus Driver Playlist",
+    "playlistRoad": "NH 44 · Delhi – Chandigarh",
+    "heroLine": "Punjabi Bus Driver Playlist",
+    "count": 61
+  },
+  {
+    "slug": "haryanvi-songs",
+    "short": "Haryanvi",
+    "href": "/haryanvi-songs",
+    "locale": "en",
+    "playlistLabel": "Haryanvi Hits",
+    "playlistRoad": "NH 9 · Delhi – Hisar",
+    "heroLine": "Haryanvi Hits",
+    "count": 54
+  },
+  {
+    "slug": "truck-driver-playlist",
+    "short": "Truck",
+    "href": "/truck-driver-playlist",
+    "locale": "en",
+    "playlistLabel": "Truck Driver Playlist",
+    "playlistRoad": "NH 27 · Kota – Jhansi",
+    "heroLine": "Truck Driver Playlist",
+    "count": 162
+  },
+  {
+    "slug": "deluxe-bus-songs",
+    "short": "Deluxe",
+    "href": "/deluxe-bus-songs",
+    "locale": "en",
+    "playlistLabel": "Deluxe Bus Songs",
+    "playlistRoad": "NH 9 · Delhi – Bareilly",
+    "heroLine": "Deluxe Bus Songs",
+    "count": 69
+  },
+  {
+    "slug": "hindi-workout-songs",
+    "short": "Workout",
+    "href": "/hindi-workout-songs",
+    "locale": "en",
+    "playlistLabel": "Hindi Workout Songs",
+    "playlistRoad": "NH 30 · Lucknow – Prayagraj",
+    "heroLine": "Hindi Workout Songs",
+    "count": 109
+  },
+  {
+    "slug": "kishore-kumar-bengali-songs",
+    "short": "কিশোর",
+    "href": "/bn",
+    "locale": "bn",
+    "playlistLabel": "কিশোর কুমারের বাংলা গান",
+    "playlistRoad": "NH 12 · কলকাতা – মালদা",
+    "heroLine": "সারা রাত ১২ নম্বর জাতীয় সড়কে",
+    "count": 40
+  },
+  {
+    "slug": "bengali-bus-driver-playlist",
+    "short": "বাংলা",
+    "href": "/bn/bengali-bus-driver-playlist",
+    "locale": "bn",
+    "playlistLabel": "বাংলা বাস ড্রাইভার প্লেলিস্ট",
+    "playlistRoad": "NH 16 · কলকাতা – খড়গপুর",
+    "heroLine": "বাংলা বাস ড্রাইভার প্লেলিস্ট",
+    "count": 1081
+  },
+  {
+    "slug": "coke-studio-bangla",
+    "short": "কোক",
+    "href": "/bn/coke-studio-bangla",
+    "locale": "bn",
+    "playlistLabel": "কোক স্টুডিও বাংলা",
+    "playlistRoad": "NH 12 · কলকাতা – বনগাঁ",
+    "heroLine": "কোক স্টুডিও বাংলা",
+    "count": 37
+  },
+  {
+    "slug": "marathi-gani",
+    "short": "मराठी",
+    "href": "/mr",
+    "locale": "mr",
+    "playlistLabel": "मराठी गाणी — २००० चं दशक",
+    "playlistRoad": "NH 65 · पुणे – सोलापूर",
+    "heroLine": "रात्रभर ६५ नंबर महामार्गावर",
+    "count": 31
+  },
+  {
+    "slug": "juni-marathi-gani",
+    "short": "जुनी",
+    "href": "/mr/juni-marathi-gani",
+    "locale": "mr",
+    "playlistLabel": "जुनी मराठी गाणी",
+    "playlistRoad": "NH 66 · मुंबई – रत्नागिरी",
+    "heroLine": "जुनी मराठी गाणी",
+    "count": 53
+  },
+  {
+    "slug": "ganpatichi-gani",
+    "short": "गणपती",
+    "href": "/mr/ganpatichi-gani",
+    "locale": "mr",
+    "playlistLabel": "गणपतीची गाणी",
+    "playlistRoad": "NH 66 · मुंबई – कुडाळ",
+    "heroLine": "गणपतीची गाणी",
+    "count": 49
+  }
+]

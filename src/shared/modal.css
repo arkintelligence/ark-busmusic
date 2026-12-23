@@ -1,0 +1,157 @@
+.modal {
+  position: fixed;
+  inset: 0;
+  border: none;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: none;
+  color: white;
+  padding: 40px 24px;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.modal[open] {
+  display: grid;
+  place-items: center;
+  grid-template-rows: minmax(0, 1fr);
+}
+.modal::backdrop {
+  background: rgb(21 8 3/0.74);
+  backdrop-filter: blur(12px);
+  animation: fade-in 0.25s ease-out;
+}
+.modal[open] > * {
+  animation: show-dialog 0.5s var(--ease-glide);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes show-dialog {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+:root:has(dialog[open]) {
+  overscroll-behavior: none;
+}
+.support {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(384px, 100%);
+  max-height: 100%;
+  min-height: 0;
+}
+.support-cat {
+  height: 132px;
+  width: 132px;
+  object-fit: cover;
+  flex: none;
+  margin-bottom: -24px;
+  z-index: 1;
+  pointer-events: none;
+}
+.support-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  padding: 36px 24px 20px;
+  overflow: auto;
+  background: rgb(21 8 3/0.82);
+  width: 100%;
+  font-size: 14px;
+  scrollbar-width: thin;
+}
+.support-card h2,
+.share-sheet h2 {
+  font-size: 20px;
+  line-height: 28px;
+}
+.support-card p,
+.share-sheet p {
+  color: #ffffffb3;
+  line-height: 1.65;
+  max-width: 288px;
+}
+.support-card .qr {
+  border-radius: 16px;
+  background: white;
+  padding: 12px;
+}
+.qr svg {
+  width: 150px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.qr[aria-expanded="true"] svg {
+  width: 260px;
+}
+.support-card a {
+  color: var(--ember-soft);
+  font-weight: 600;
+}
+.support-card .copy {
+  font-size: 12px;
+  color: #fffb;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.dialog-dismiss {
+  border-radius: 100px;
+  font-size: 14px;
+  padding: 10px 20px;
+  color: #ffffff8c;
+}
+.dialog-dismiss:hover {
+  color: white;
+}
+.share-sheet {
+  position: absolute;
+  bottom: 0;
+  display: grid;
+  justify-items: center;
+  padding: 18px 24px 28px;
+  gap: 14px;
+  text-align: center;
+  width: min(448px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  border-radius: 32px 32px 0 0;
+  background: rgb(21 8 3/0.95);
+}
+.share-sheet p {
+  font-size: 14px;
+}
+.share-sheet img {
+  height: 104px;
+  object-fit: contain;
+}
+.share-action {
+  width: 100%;
+  border-radius: 30px;
+  background: white;
+  font-size: 14px;
+  padding: 12px;
+  color: var(--dusk);
+  font-weight: 600;
+}
+@media (max-height: 620px) {
+  .support-cat {
+    height: 76px;
+    width: 76px;
+  }
+  .modal {
+    padding: 20px;
+  }
+  .support-card {
+    padding-top: 28px;
+  }
+}
