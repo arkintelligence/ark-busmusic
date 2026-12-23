@@ -1,35 +1,108 @@
+import type { Exposure } from "./exposure";
 import { amber, bloom, surface, warm, type Context } from "./optics";
+import type { makeAsphalt } from "./roadMaterial";
+import { randomStream } from "./world";
 
-export function makeAsphalt() {
-  const ctx = surface(1024, 320);
-  // Aggregate, small cracks and lengthwise streaks, softened by the shutter.
-  for (let i = 0; i < 17500; i++) {
-    const x = Math.random() * 1024;
-    const y = Math.random() * 320;
-    const length = (1 + y * 0.01) * (2 + Math.random() * 10);
-    ctx.fillStyle = i % 2 ? "#d7deea" : "#00000c";
-    ctx.globalAlpha = Math.random() * 0.31;
-    ctx.fillRect(x, y, length, Math.random() * 2.6);
-    if (x + length > 1024) ctx.fillRect(x - 1024, y, length, 2);
+type RoadMaterial = ReturnType<typeof makeAsphalt>;
+
+// Broken vertical light columns on the surface film, pre-rendered in two
+// phases. Their highlights trade places as different ripples pass the coach.
+function shimmer(random: () => number) {
+  const ctx = surface(1120, 166);
+  for (const [center, color] of [
+    [69, "#ff3723"],
+    [1045, "#ffeab3"],
+  ] as const) {
+    ctx.fillStyle = color;
+    for (let i = 0; i < 194; i++) {
+      const y = random();
+      const x = center + (random() - random()) * (17 + y * 60);
+      ctx.globalAlpha = (1 - y) * random() * 0.75;
+      ctx.fillRect(x - 5, 9 + y * 152, 4 + random() * 20, 0.7 + random() * 2.3);
+    }
   }
   return ctx.canvas;
 }
 
 export function makeReflection(coach: HTMLCanvasElement) {
+  const random = randomStream(784);
   const ctx = surface(800, 176);
   const step = coach.height / 198;
-  // Break the vertical reflection into water ripples. Keep the contacts crisp.
   for (let row = 0; row < 176; row++) {
     const spread = row / 176;
-    const shift = Math.sin(row * 2.4) * spread * 19 + 3 * Math.sin(row * 0.4);
-    ctx.globalAlpha = (0.44 + Math.random() * 0.45) * (1 - spread) ** 1.35;
+    const shift = (random() - 0.5) * (5 + spread * 36);
+    ctx.globalAlpha = (0.36 + random() * 0.61) * (1 - spread) ** 1.35;
     const y = coach.height - (row + 1) * step;
     ctx.drawImage(coach, 0, y, coach.width, step * 1.75, shift, row, 800, 1);
   }
   const soft = surface(800, 176);
-  soft.filter = "blur(1.6px)";
+  soft.filter = "blur(1.4px)";
   soft.drawImage(ctx.canvas, 0, 0);
-  return soft.canvas;
+  return {
+    body: soft.canvas,
+    shimmerA: shimmer(random),
+    shimmerB: shimmer(random),
+  };
+}
+
+function drawMaterial(
+  ctx: Context,
+  material: RoadMaterial,
+  left: number,
+  right: number,
+  distance: number,
+  layer: "road" | "water",
+) {
+  // Project the tiling surfaces from their own depths. The faster near
+  // surface fades in over the farther one, concealing hard changes of speed.
+  for (const band of material.bands) {
+    const origin = (distance * band.speed) % band.period;
+    const scale = band.period / band.width;
+    ctx.save();
+    ctx.translate(-origin, band.top);
+    ctx.scale(scale, band.height / band.rows);
+    ctx.fillStyle = band[layer];
+    ctx.fillRect((left + origin) / scale, 0, (right - left) / scale, band.rows);
+    ctx.restore();
+  }
+}
+
+function markings(
+  ctx: Context,
+  material: RoadMaterial,
+  left: number,
+  right: number,
+  distance: number,
+  night: number,
+  wet: number,
+) {
+  const interval = 560;
+  const projection = 1.18;
+  const first = Math.floor((left / projection + distance - 135) / interval);
+  const last = ((right + 220) / projection + distance) / interval;
+  for (let i = first; i < last; i++) {
+    const x = (i * interval - distance) * projection;
+    ctx.save();
+    // Shear each paint stroke towards the horizon, keeping its centre
+    // fixed on the same bit of aggregate for its entire time in shot.
+    ctx.transform(projection, 0, x / 530, 1, x, 81);
+    ctx.globalAlpha = 0.81 - 0.38 * night - 0.1 * wet;
+    ctx.drawImage(
+      material.dashes[Math.abs(i) % material.dashes.length],
+      -135,
+      -5,
+    );
+    ctx.restore();
+
+    // Ceramic road studs in the gaps catch the passing low beam.
+    const stud = x - 187;
+    const lit = Math.max(0, 1 - Math.abs(stud - 695) / 325) * night;
+    ctx.fillStyle = "#121117ae";
+    ctx.fillRect(stud - 8, 79, 16, 5);
+    ctx.fillStyle = "#e6ae58";
+    ctx.fillRect(stud - 6, 78, 11, 3);
+    bloom(ctx, stud, 80, 28, 10, warm, lit);
+  }
 }
 
 export function paintRoad(
@@ -39,75 +112,79 @@ export function paintRoad(
   distance: number,
   night: number,
   wet: number,
-  grain: HTMLCanvasElement,
+  material: RoadMaterial,
+  bottom = 500,
+  exposure?: Exposure,
 ) {
-  const gradient = ctx.createLinearGradient(0, -20, 0, 450);
-  const value = (lo: number, hi: number) => Math.round(lo + (hi - lo) * night);
-  gradient.addColorStop(
-    0,
-    `rgb(${value(101, 23)} ${value(98, 27)} ${value(96, 38)})`,
-  );
-  gradient.addColorStop(
-    0.16,
-    `rgb(${value(68, 18)} ${value(68, 20)} ${value(73, 32)})`,
-  );
-  gradient.addColorStop(1, "#0a0a11");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(left, -20, right - left, 500);
+  const span = right - left;
+  ctx.save();
+  ctx.fillStyle = "#0a0a11";
+  ctx.fillRect(left, -20, span, bottom + 21);
+  drawMaterial(ctx, material, left, right, distance, "road");
+  const sand = exposure?.places.jaisalmer ?? 0;
+  const hills = exposure?.places.munnar ?? 0;
+  const twilight = exposure ? 4 * exposure.night * (1 - exposure.night) : 0;
+  const daylight = 1 - night;
+  const r = Math.round(6 + daylight * (92 + 113 * sand + 77 * twilight));
+  const g = Math.round(8 + daylight * (93 + 40 * sand + 26 * hills));
+  const b = Math.round(23 + daylight * 65);
+  ctx.fillStyle = `rgba(${r},${g},${b},${0.12 + 0.64 * night + 0.13 * wet})`;
+  ctx.fillRect(left, -20, span, 417);
+
   if (wet > 0) {
-    ctx.globalAlpha = wet * (0.25 + night * 0.15);
-    const sheen = ctx.createLinearGradient(0, -20, 0, 185);
-    sheen.addColorStop(0, "#d3cac0");
-    sheen.addColorStop(0.17, "#818ca0");
-    sheen.addColorStop(0.53, "#3e526b");
-    sheen.addColorStop(1, "transparent");
-    ctx.fillStyle = sheen;
-    ctx.fillRect(left, -20, right - left, 205);
+    const sky = ctx.createLinearGradient(0, -20, 0, 174);
+    sky.addColorStop(0, "#dce3ee9c");
+    sky.addColorStop(0.32, "#8ba4c143");
+    sky.addColorStop(1, "#243e5f00");
+    ctx.globalAlpha = wet * (1 - 0.57 * night);
+    ctx.fillStyle = sky;
+    ctx.fillRect(left, -20, span, 194);
+    drawMaterial(ctx, material, left, right, distance, "water");
     ctx.globalAlpha = 1;
   }
-  ctx.fillStyle = "rgba(242,222,177,.55)";
-  ctx.fillRect(left, -16, right - left, 3);
-  // Project successive depth bands. The near lane moves faster than the verge.
-  const advance = distance * 1.14;
-  ctx.fillStyle = "rgba(248,233,204,.53)";
-  for (
-    let x = -(advance % 500) + Math.floor(left / 500) * 500;
-    x < right;
-    x += 500
-  )
-    ctx.fillRect(x, 82, 242, 6);
-  for (let i = 0; i < 6; i++) {
-    const y = i * 57;
-    const offset = distance * (0.96 + i * 0.09);
-    ctx.globalAlpha = (0.22 + wet * 0.26) * (1 - 0.13 * i);
-    for (
-      let x = Math.floor(left / 1024) * 1024 - (offset % 1024);
-      x < right;
-      x += 1024
-    )
-      ctx.drawImage(grain, 0, i * 52, 1024, 52, x, y - 20, 1024, 57);
-  }
-  ctx.globalAlpha = 1;
+  markings(ctx, material, left, right, distance, night, wet);
+  // Keep foreground luminance below the music controls and join the
+  // rendered road to the page colour even in very tall portrait views.
+  const falloff = ctx.createLinearGradient(0, -20, 0, 390);
+  falloff.addColorStop(0, "#09091057");
+  falloff.addColorStop(0.08, "#09091000");
+  falloff.addColorStop(0.4, "#0a0a115e");
+  falloff.addColorStop(1, "#0a0a11");
+  ctx.fillStyle = falloff;
+  ctx.fillRect(left, -20, span, bottom + 21);
+  ctx.restore();
 }
 
 export function paintContact(
   ctx: Context,
-  reflection: HTMLCanvasElement,
+  reflection: ReturnType<typeof makeReflection>,
   wet: number,
   night: number,
+  distance = 0,
 ) {
   if (wet > 0) {
-    ctx.globalAlpha = 0.62 * wet;
-    ctx.drawImage(reflection, -500, 1, 1000, 199);
-    ctx.globalAlpha = 1;
     ctx.save();
+    ctx.globalAlpha = 0.8 * wet;
+    ctx.drawImage(reflection.body, -500, 1, 1000, 199);
+    ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "lighter";
-    bloom(ctx, -492, 46, 48, 96, "255 48 15", 0.36 * wet * night);
-    bloom(ctx, 490, 44, 62, 99, warm, 0.31 * wet * night);
-    bloom(ctx, 541, 15, 122, 43, amber, 0.35 * wet * night);
+    const shine = wet * (0.18 + 0.82 * night);
+    bloom(ctx, -491, 48, 50, 115, "255 48 15", 0.48 * shine);
+    bloom(ctx, 485, 44, 62, 105, warm, 0.39 * shine);
+    bloom(ctx, 554, 15, 132, 42, amber, 0.42 * shine);
+    const phase =
+      0.5 + 0.32 * Math.sin(distance / 41) + 0.18 * Math.sin(distance / 73);
+    ctx.globalAlpha = phase * shine;
+    ctx.drawImage(reflection.shimmerA, -560, 0);
+    ctx.globalAlpha = (1 - phase) * shine;
+    ctx.drawImage(reflection.shimmerB, -560, 0);
     ctx.restore();
   }
-  bloom(ctx, -26, 1, 740, 38, "1 2 9", 0.94);
-  bloom(ctx, -130, -8, 668, 46, "0 0 5", 0.98);
-  bloom(ctx, 138, -11, 537, 48, "0 0 4", 0.95);
+  bloom(ctx, -50, 3, 758, 53, "1 2 9", 0.82);
+  bloom(ctx, -156, -9, 594, 39, "0 0 5", 0.95);
+  bloom(ctx, 138, -11, 537, 42, "0 0 4", 0.95);
+  for (const axle of [-260, 302]) {
+    bloom(ctx, axle - 6, 0, 114, 14, "1 1 4", 0.92);
+    bloom(ctx, axle, 0, 46, 6, "0 0 0", 1);
+  }
 }

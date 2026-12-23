@@ -1,16 +1,13 @@
 import type { Trip } from "../journey/trip";
-import {
-  makeAsphalt,
-  makeReflection,
-  paintContact,
-  paintRoad,
-} from "./asphalt";
+import { makeReflection, paintContact, paintRoad } from "./asphalt";
 import { drawCoach, prepareCoach } from "./coach";
 import { createExposure } from "./exposure";
 import { createPanorama } from "./panorama";
+import { makeAsphalt } from "./roadMaterial";
 import { paintVerge } from "./roadside";
 import { createTrees } from "./trees";
 import { createWeather } from "./weather";
+import { metresPerSecond } from "./world";
 
 export type DriveSettings = Trip & {
   honking: boolean;
@@ -35,6 +32,7 @@ function viewGeometry(canvas: HTMLCanvasElement, vehicle: HTMLElement) {
     density,
     center,
     baseline,
+    bottom: (rect.height - baseline) / scale,
     left: -center / scale - 1,
     right: (rect.width - center) / scale + 1,
   };
@@ -53,10 +51,11 @@ export function startDrive(
   const vehicle = root.querySelector<HTMLImageElement>(".coach-anchor")!;
   const ctx = canvas.getContext("2d");
   if (!ctx || !vehicle.naturalWidth) return;
-  const coach = prepareCoach(vehicle);
+  const coach = prepareCoach(vehicle, root);
   const reflection = makeReflection(coach.day);
   const grain = makeAsphalt();
   const panorama = createPanorama(root);
+  panorama.resize();
   const trees = createTrees(root);
   const expose = createExposure(read().journey);
   let view = viewGeometry(canvas, vehicle);
@@ -76,16 +75,16 @@ export function startDrive(
     const fog = mist + 0.75 * storm + 0.35 * rain;
     honk += (Number(state.honking) - honk) * (1 - Math.exp(-20 * dt));
     time += dt;
-    const distance = time * 1000;
-    panorama(time, mix);
-    const { scale, center, baseline, left, right, density } = view;
+    const distance = time * metresPerSecond * 100;
+    panorama.draw(time, mix);
+    const { scale, center, baseline, left, right, density, bottom } = view;
     ctx.resetTransform();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.scale(density, density);
     ctx.translate(center, baseline);
     ctx.scale(scale, scale);
     trees(ctx, mix, distance, left, right);
-    paintRoad(ctx, left, right, distance, night, wet, grain);
+    paintRoad(ctx, left, right, distance, night, wet, grain, bottom, mix);
     const exposure = paintVerge(
       ctx,
       mix.places,
@@ -96,8 +95,8 @@ export function startDrive(
       wet,
     );
     ctx.translate(6 * Math.sin(time * 0.79) + 2 * Math.sin(time * 1.6), 0);
-    paintContact(ctx, reflection, wet, night);
-    drawCoach(ctx, coach, time, distance, night, wet, fog, exposure, honk);
+    paintContact(ctx, reflection, wet, night, distance);
+    drawCoach(ctx, coach, time, distance, night, wet, fog, exposure, honk, mix);
     weather(time, dt, mix);
   };
 
@@ -139,6 +138,7 @@ export function startDrive(
   };
   const observer = new ResizeObserver(() => {
     view = viewGeometry(canvas, vehicle);
+    panorama.resize();
     weather = createWeather(air, road, vehicle);
     refresh();
   });

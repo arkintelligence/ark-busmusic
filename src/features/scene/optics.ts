@@ -45,7 +45,7 @@ export function lamp(
 ) {
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  ctx.globalAlpha = intensity;
+  ctx.globalAlpha *= intensity;
   bloom(ctx, x, y, size * 6, size * 5, color, 0.34);
   bloom(ctx, x, y, size * 1.75, size * 1.75, color, 0.88);
   bloom(ctx, x, y, size * 4, size * 0.18, color, 0.6);

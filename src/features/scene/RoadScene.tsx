@@ -28,8 +28,7 @@ export const RoadScene = memo(function RoadScene(props: DriveSettings) {
   useLayoutEffect(() => {
     const stage = root.current!;
     let live = true;
-    // Decode the six local plates and three small tree mattes just once.
-    // No fetch or image decode is needed at any subsequent location change.
+    // Decode each local texture once so transitions never wait for the network.
     const sources = Array.from(stage.querySelectorAll("img"));
     Promise.allSettled(sources.map((source) => source.decode())).then(() => {
       if (!live) return;
@@ -60,9 +59,13 @@ export const RoadScene = memo(function RoadScene(props: DriveSettings) {
             );
           })}
         </div>
-        <div className="monsoon-clouds" />
-        <div className="clear-sky" />
-        <div className="twilight" />
+        <img
+          className="cloud-source"
+          hidden
+          src="/journey/clouds.webp"
+          alt=""
+        />
+        <canvas className="horizon" />
         <div className="passing-haze" />
       </div>
       <div className="tarmac" />

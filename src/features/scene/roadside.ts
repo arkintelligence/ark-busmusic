@@ -1,147 +1,202 @@
-import type { Journey } from "../journey/journey";
-import { amber, bloom, lamp, warm, type Context } from "./optics";
+import { amber, bloom, lamp, surface, warm, type Context } from "./optics";
+import { daylightAlpha, moonlit, vergeStrip } from "./vergeTexture";
+import { randomStream, type Place } from "./world";
 
-type PlaceWeights = Record<Journey["place"], number>;
+type PlaceWeights = Record<Place, number>;
 
-// Precompute the paint colours so dusk changes continuously without allocating
-// colour strings for every post and strip of metal on every frame.
-function ramp(day: number, night: number) {
-  return Array.from({ length: 256 }, (_, step) => {
-    const channel = (shift: number) =>
-      Math.round(
-        (((day >> shift) & 255) * (255 - step) +
-          ((night >> shift) & 255) * step) /
-          255,
-      );
-    return `rgb(${channel(16)},${channel(8)},${channel(0)})`;
-  });
+function steel(
+  ctx: Context,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  vertical = false,
+) {
+  const shade = vertical
+    ? ctx.createLinearGradient(x, y, x + w, y)
+    : ctx.createLinearGradient(x, y, x, y + h);
+  shade.addColorStop(0, "#605951");
+  shade.addColorStop(0.22, "#e8dcc9");
+  shade.addColorStop(0.46, "#a09b92");
+  shade.addColorStop(0.75, "#464949");
+  shade.addColorStop(1, "#252629");
+  ctx.fillStyle = shade;
+  ctx.fillRect(x, y, w, h);
 }
 
-const paint = {
-  column: ramp(0x898679, 0x5d5244),
-  post: ramp(0x565650, 0x181a25),
-  highlight: ramp(0x999585, 0x423f43),
-  rim: ramp(0xead6b3, 0xa38a72),
-  face: ramp(0xac9f90, 0x594e47),
-  channel: ramp(0x3f454b, 0x242633),
-  underside: ramp(0x6b6f70, 0x161623),
-  wall: ramp(0x545256, 0x14131f),
-  cap: ramp(0xb9b193, 0x615654),
-  stripe: ramp(0xd29931, 0x8d5f2c),
-  sand: ramp(0xb88447, 0x4d3526),
-  stone: ramp(0xe2d6ad, 0x9a8d78),
-};
+// Surface detail lives in world space, baked once per run of rail. Vertical
+// joints, bolts, chipped paint and mineral streaks pass at the post speed.
+function buildBarrier(place: Place) {
+  const spacing = place === "jaisalmer" ? 470 : 212;
+  const width = spacing * (place === "jaisalmer" ? 5 : 10);
+  const ctx = surface(width, 100);
+  const random = randomStream(1847);
+  ctx.translate(0, 116);
+  if (place === "bombay") {
+    // Salt-stained parapet with a weathered black and ochre kerb.
+    const face = ctx.createLinearGradient(0, -62, 0, -16);
+    face.addColorStop(0, "#423b32");
+    face.addColorStop(0.29, "#a2917b");
+    face.addColorStop(0.68, "#786c60");
+    face.addColorStop(1, "#423733");
+    ctx.fillStyle = face;
+    ctx.fillRect(0, -62, width, 46);
+    ctx.fillStyle = "#cec2a7";
+    ctx.fillRect(0, -63, width, 4);
+    ctx.fillStyle = "#282828";
+    ctx.fillRect(0, -35, width, 19);
+    for (let x = 0; x < width; x += spacing) {
+      ctx.fillStyle = "#c29439";
+      ctx.fillRect(x, -35, 106, 17);
+      ctx.fillStyle = "#322921a6";
+      ctx.fillRect(x, -63, 2, 45);
+      ctx.fillRect(x + 141, -48, 11, 6);
+      ctx.fillStyle = "#24160d42";
+      ctx.fillRect(x + 139, -42, 14, 4 + random() * 12);
+      steel(ctx, x + 44, -93, 8, 32, true);
+    }
+    steel(ctx, 0, -94, width, 7);
+    steel(ctx, 0, -78, width, 4);
+  } else if (place === "munnar") {
+    for (let x = 0; x < width; x += spacing) {
+      steel(ctx, x + 40, -76, 14, 59, true);
+      ctx.fillStyle = "#151c23aa";
+      ctx.fillRect(x + 40, -66, 14, 21);
+      ctx.fillStyle = "#62412877";
+      ctx.fillRect(x + 40, -33 + random() * 10, 14, 17);
+    }
+    // A folded W-section, with overlaps every two uprights.
+    steel(ctx, 0, -86, width, 14);
+    steel(ctx, 0, -72, width, 13);
+    for (let x = 47; x < width; x += spacing) {
+      ctx.fillStyle = "#49392e";
+      ctx.fillRect(x - 2, -77, 5, 4);
+      ctx.fillStyle = "#dad2bd";
+      ctx.fillRect(x - 2, -78, 4, 2);
+      if (x % (2 * spacing) !== 47) continue;
+      ctx.fillStyle = "#392411a6";
+      ctx.fillRect(x + 16, -86, 2, 26);
+      ctx.fillStyle = "#54321294";
+      ctx.fillRect(x - 2, -74, 4, random() * 15);
+      steel(ctx, x - 6, -97, 12, 13, true);
+      ctx.fillStyle = "#d6691e";
+      ctx.fillRect(x - 5, -95, 9, 7);
+    }
+  } else {
+    // Cast concrete markers with rounded, irregular tops, buried in the verge.
+    for (let x = 48; x < width; x += spacing) {
+      ctx.save();
+      ctx.translate(x, -24);
+      ctx.rotate((random() - 0.5) * 0.09);
+      ctx.beginPath();
+      ctx.roundRect(-9, -64, 18, 68, 4);
+      ctx.clip();
+      ctx.fillStyle = "#e5d6b4";
+      ctx.fill();
+      ctx.fillStyle = "#292424";
+      ctx.fillRect(-9, -48, 18, 19);
+      ctx.fillStyle = "#de7031";
+      ctx.fillRect(-7, -60, 13, 8);
+      ctx.fillStyle = "#3c2c1e78";
+      ctx.fillRect(4, -64, 5, 70);
+      ctx.fillStyle = "#5a360f59";
+      ctx.fillRect(-9, -12, 18, 14);
+      ctx.restore();
+      ctx.fillStyle = "#39230e90";
+      ctx.fillRect(x - 22, -26, 33, 4);
+    }
+  }
+  ctx.globalCompositeOperation = "source-atop";
+  for (let i = 0; i < 4400; i++) {
+    ctx.fillStyle = i % 3 ? "#2f140a52" : "#feebc643";
+    ctx.fillRect(
+      random() * width,
+      -97 + random() * 81,
+      1 + random() * 7,
+      0.6 + random() * 2.5,
+    );
+  }
+  return vergeStrip(ctx);
+}
+
+function buildLamp() {
+  const ctx = surface(224, 560);
+  ctx.translate(34, 556);
+  steel(ctx, -5, -428, 11, 425, true);
+  steel(ctx, -10, -98, 21, 97, true);
+  for (const y of [-98, -80, -32]) steel(ctx, -12, y, 25, 5);
+  ctx.beginPath();
+  ctx.moveTo(0, -427);
+  ctx.bezierCurveTo(0, -497, 32, -509, 113, -509);
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = "#3b3833";
+  ctx.stroke();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#a29987";
+  ctx.stroke();
+  steel(ctx, -8, -426, 16, 12, true);
+  ctx.translate(134, -504);
+  ctx.rotate(-0.064);
+  ctx.beginPath();
+  ctx.ellipse(0, 3, 35, 13, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "#b09a76";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(-42, -14, 84, 21, [16, 12, 4, 4]);
+  ctx.clip();
+  steel(ctx, -42, -14, 84, 21);
+  return { day: ctx.canvas, night: moonlit(ctx.canvas) };
+}
+
+function buildVerge() {
+  return {
+    lamp: buildLamp(),
+    bombay: buildBarrier("bombay"),
+    munnar: buildBarrier("munnar"),
+    jaisalmer: buildBarrier("jaisalmer"),
+  };
+}
+let materials: ReturnType<typeof buildVerge> | undefined;
 
 function streetlight(
   ctx: Context,
+  fixture: ReturnType<typeof buildLamp>,
   x: number,
-  tone: number,
-  intensity: number,
+  dusk: number,
+  amount: number,
   wet: number,
 ) {
   ctx.save();
-  ctx.translate(x, -34);
-  const pole = ctx.createLinearGradient(-7, 0, 7, 0);
-  pole.addColorStop(0, "#171724");
-  pole.addColorStop(0.32, "#46443b");
-  pole.addColorStop(0.61, paint.column[tone]);
-  pole.addColorStop(0.9, "#22242b");
-  ctx.fillStyle = pole;
-  ctx.fillRect(-5, -413, 10, 414);
-  ctx.fillRect(-9, -76, 18, 76);
-  ctx.fillRect(-13, -13, 26, 13);
-  ctx.fillStyle = "#181921";
-  ctx.fillRect(-9, -408, 18, 14);
-  ctx.beginPath();
-  ctx.moveTo(-9, -411);
-  ctx.lineTo(-22, -456);
-  ctx.lineTo(22, -456);
-  ctx.lineTo(9, -411);
-  ctx.fill();
-  ctx.fillStyle = "#bfb494";
-  ctx.beginPath();
-  ctx.moveTo(-6, -415);
-  ctx.lineTo(-17, -452);
-  ctx.lineTo(17, -452);
-  ctx.lineTo(6, -415);
-  ctx.fill();
-  ctx.fillStyle = "#292423";
-  ctx.fillRect(-27, -461, 54, 6);
-  ctx.beginPath();
-  ctx.moveTo(-24, -461);
-  ctx.lineTo(0, -481);
-  ctx.lineTo(24, -461);
-  ctx.fill();
-  ctx.fillRect(-3, -482, 6, 30);
-  ctx.fillRect(-2, -455, 4, 45);
-  if (intensity > 0) {
+  ctx.translate(x, -524);
+  if (dusk < 1) {
+    ctx.globalAlpha = daylightAlpha(amount, dusk);
+    ctx.drawImage(fixture.day, -168, -61);
+  }
+  if (dusk > 0) {
+    ctx.globalAlpha = dusk * amount;
+    ctx.drawImage(fixture.night, -168, -61);
+    const glow = amount * dusk * dusk * (3 - 2 * dusk);
+    ctx.globalAlpha = glow;
     ctx.globalCompositeOperation = "lighter";
-    bloom(ctx, 0, -431, 183, 180, amber, 0.45 * intensity);
-    // lamp sets its own alpha while bloom multiplies the existing alpha.
-    lamp(ctx, 0, -433, 26, warm, intensity * ctx.globalAlpha);
-    bloom(ctx, 0, 24, 340, 52, amber, 0.25 * intensity);
-    bloom(ctx, 0, 84, 65, 191, amber, wet * intensity * 0.41);
-    bloom(ctx, 0, 56, 15, 152, warm, wet * intensity * 0.34);
+    bloom(ctx, 0, 30, 193, 195, amber, 0.36 + wet * 0.18);
+    bloom(ctx, 0, 135, 89, 226, amber, 0.04 + wet * 0.15);
+    lamp(ctx, 0, 0, 21, warm, 1);
+    ctx.fillStyle = "#ffda93";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 29, 6, -0.064, 0, Math.PI * 2);
+    ctx.fill();
+    bloom(ctx, 0, 523, 381, 65, amber, 0.25);
+    bloom(ctx, 0, 572, 76, 205, amber, wet * 0.48);
+    bloom(ctx, 0, 568, 18, 143, warm, wet * 0.39);
   }
   ctx.restore();
 }
 
-function rail(
-  ctx: Context,
-  left: number,
-  right: number,
-  distance: number,
-  tone: number,
-  weights: PlaceWeights,
-) {
-  const alpha = ctx.globalAlpha;
-  const coverage = weights.bombay + weights.munnar;
-  // Both roads share a continuous line of posts. Change its profile in place
-  // rather than briefly showing two rails moving through one another.
-  const hill = weights.munnar / coverage;
-  const y = -68 - 9 * hill;
-  ctx.globalAlpha = alpha * coverage;
-  ctx.fillStyle = paint.post[tone];
-  for (
-    let x = Math.floor(left / 212) * 212 - (distance % 212);
-    x < right;
-    x += 212
-  ) {
-    ctx.fillRect(x, y, 13, -20 - y);
-    ctx.fillStyle = paint.highlight[tone];
-    ctx.fillRect(x + 9, y, 4, -20 - y);
-    ctx.fillStyle = paint.post[tone];
-    if (weights.munnar > 0) {
-      ctx.globalAlpha = alpha * weights.munnar;
-      ctx.fillRect(x + 1, y - 12, 11, 13);
-      ctx.fillStyle = "#df752e";
-      ctx.fillRect(x + 2, y - 10, 9, 7);
-      ctx.fillStyle = paint.post[tone];
-      ctx.globalAlpha = alpha * coverage;
-    }
-  }
-  const edge = ctx.createLinearGradient(0, y, 0, y + 20);
-  edge.addColorStop(0, paint.rim[tone]);
-  edge.addColorStop(0.17, paint.face[tone]);
-  edge.addColorStop(0.56, paint.channel[tone]);
-  edge.addColorStop(1, paint.underside[tone]);
-  ctx.fillStyle = edge;
-  ctx.fillRect(left, y, right - left, 10 + 10 * hill);
-  if (weights.bombay > 0) {
-    ctx.globalAlpha = alpha * weights.bombay;
-    ctx.fillStyle = paint.wall[tone];
-    ctx.fillRect(left, -50, right - left, 33);
-    ctx.fillStyle = paint.cap[tone];
-    ctx.fillRect(left, -50, right - left, 3);
-    ctx.fillStyle = paint.stripe[tone];
-    for (
-      let x = Math.floor(left / 182) * 182 - (distance % 182);
-      x < right;
-      x += 182
-    ) {
-      ctx.fillRect(x, -34, 91, 14);
-    }
-  }
+const lampSpacing = 2680;
+const vergeSpeed = 0.79;
+
+export function nearestLamp(distance: number) {
+  return lampSpacing / 2 - ((distance * vergeSpeed + 280) % lampSpacing);
 }
 
 export function paintVerge(
@@ -153,49 +208,31 @@ export function paintVerge(
   night: number,
   wet: number,
 ) {
-  ctx.save();
-  const alpha = ctx.globalAlpha;
+  const scene = (materials ??= buildVerge());
   const dusk = Math.max(0, Math.min(1, night));
-  const tone = Math.round(dusk * 255);
-  const travel = distance * 0.79;
-  // Overlap the asphalt top edge even when the two verges are translucent.
-  ctx.fillStyle = paint.underside[tone];
-  ctx.fillRect(left, -23, right - left, 5);
-  if (weights.jaisalmer > 0) {
-    ctx.globalAlpha = alpha * weights.jaisalmer;
-    ctx.fillStyle = paint.sand[tone];
-    ctx.fillRect(left, -31, right - left, 12);
-    for (
-      let x = Math.floor(left / 470) * 470 - (travel % 470);
-      x < right;
-      x += 470
-    ) {
-      ctx.fillStyle = paint.stone[tone];
-      ctx.fillRect(x, -88, 17, 63);
-      ctx.fillStyle = "#222025";
-      ctx.fillRect(x, -72, 17, 20);
-      ctx.fillStyle = "#ed7d39";
-      ctx.fillRect(x + 2, -84, 13, 7);
-    }
-  }
+  const travel = distance * vergeSpeed;
+  // Never leave a hairline between the road and the roots during a dissolve.
+  ctx.save();
+  ctx.fillStyle = "#2e251e";
+  ctx.fillRect(left, -21, right - left, 5);
+  ctx.globalAlpha = dusk;
+  ctx.fillStyle = "#120e16";
+  ctx.fillRect(left, -21, right - left, 5);
+  ctx.restore();
   let exposure = 0;
   if (weights.bombay > 0) {
-    ctx.globalAlpha = alpha * weights.bombay;
+    const nearest = nearestLamp(distance);
     const intensity = dusk * dusk * (3 - 2 * dusk);
-    const spacing = 2680;
-    const nearest = spacing / 2 - ((travel + 280) % spacing);
     exposure = weights.bombay * intensity * Math.exp(-((nearest / 500) ** 2));
-    const radius = 340;
+    const radius = 398;
     const start =
-      nearest + Math.ceil((left - nearest - radius) / spacing) * spacing;
-    for (let x = start; x < right + radius; x += spacing) {
-      streetlight(ctx, x, tone, intensity, wet);
-    }
+      nearest +
+      Math.ceil((left - nearest - radius) / lampSpacing) * lampSpacing;
+    for (let x = start; x < right + radius; x += lampSpacing)
+      streetlight(ctx, scene.lamp, x, dusk, weights.bombay, wet);
   }
-  if (weights.bombay + weights.munnar > 0) {
-    ctx.globalAlpha = alpha;
-    rail(ctx, left, right, travel, tone, weights);
-  }
-  ctx.restore();
+  scene.bombay(ctx, left, right, travel, weights.bombay, dusk);
+  scene.munnar(ctx, left, right, travel, weights.munnar, dusk);
+  scene.jaisalmer(ctx, left, right, travel, weights.jaisalmer, dusk);
   return exposure;
 }
