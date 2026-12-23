@@ -62,4 +62,4 @@ Floor 403, Asopalav Avenue, Nana Mava Main Rd, behind Mahatma Gandhi School, Sat
 
 ## Credits
 
-The player design, cat animations, control graphics and horn sounds come from [Bus Driver](https://busdriver.wtf/). Font licenses are included in [public/fonts](public/fonts/).
+Font licenses are included in [public/fonts](public/fonts/).
