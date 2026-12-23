@@ -81,6 +81,7 @@ export const RoadScene = memo(function RoadScene(props: DriveSettings) {
         <div className="passing-haze" />
       </div>
       <div className="tarmac" />
+      <canvas className="world" />
       <canvas className="driving" />
       <img
         className="coach-anchor"

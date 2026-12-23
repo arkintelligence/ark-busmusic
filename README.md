@@ -4,7 +4,9 @@ A browser music player from [Ark Intelligence](https://arkintelligence.in/). Pic
 
 Open the scenery menu below the logo to choose a location, dawn, day, dusk or night, and clear skies, mist, rain or a storm. Picking a setting switches the trip to Manual. Select Auto to continue from your current view. Stops last 30 to 45 seconds and a full trip takes 15 minutes and 22 seconds.
 
-The coach uses Three.js and WebGL 2. Browsers without WebGL 2 use a lighter canvas animation. The player respects your system's reduced motion preference.
+The coach, curved road, passing traffic, buildings and roadside vegetation share one Three.js scene. A tracking camera follows the coach through bends. Rain adds reflections of the passing vehicles and streetlights. The distant skyline and sky use local panoramic textures.
+
+Use a browser with WebGL 2 and hardware acceleration for the full 3D drive. Browsers without WebGL 2 use a lighter canvas animation. The player respects your system's reduced motion preference.
 
 ## Run locally
 

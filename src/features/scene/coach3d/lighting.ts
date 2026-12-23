@@ -1,6 +1,7 @@
 import * as T from "three";
 import { surface } from "../optics";
-import { nearestLamp } from "../roadside";
+import { lane } from "../world3d/path";
+import { fixtureLight } from "../world3d/fixtures";
 import type { Exposure } from "../exposure";
 
 // A neutral sky dome, dark ground and bright strips of sky seen between
@@ -35,14 +36,14 @@ export function lighting(scene: T.Scene) {
   const sun = new T.DirectionalLight(0xffedcf, 2.6);
   sun.castShadow = true;
   const shadow = sun.shadow;
-  shadow.mapSize.set(1024, 512);
+  shadow.mapSize.set(2048, 1024);
   Object.assign(shadow.camera, {
-    left: -7,
-    right: 7,
-    top: 4.4,
-    bottom: -4.4,
+    left: -18,
+    right: 18,
+    top: 11,
+    bottom: -11,
     near: 0.5,
-    far: 36,
+    far: 72,
   });
   shadow.camera.updateProjectionMatrix();
   shadow.normalBias = 0.027;
@@ -51,37 +52,8 @@ export function lighting(scene: T.Scene) {
   sun.target.position.y = 1.62;
   const rim = new T.DirectionalLight(0xa0c9ff, 1);
   rim.position.set(-3, 5, -6);
-  const amber = new T.PointLight(0xffb355, 0, 9, 2);
+  const amber = new T.PointLight(0xffb355, 0, 15, 2);
   scene.add(sun, sun.target, ambient, rim, amber);
-  const mat = new T.ShadowMaterial({
-    opacity: 0.37,
-    transparent: true,
-    depthWrite: false,
-  });
-  // A low sun can throw shadows beyond the tracked camera. Feather only
-  // the ground shadow into the asphalt at the curb and the camera edges.
-  mat.onBeforeCompile = (shader) => {
-    const varying = "varying vec3 roadProjection;\n";
-    shader.vertexShader =
-      varying +
-      shader.vertexShader.replace(
-        "#include <project_vertex>",
-        "#include <project_vertex>\nroadProjection = gl_Position.xyw;",
-      );
-    shader.fragmentShader =
-      varying +
-      shader.fragmentShader.replace(
-        "#include <tonemapping_fragment>",
-        `vec2 ndc = roadProjection.xy / roadProjection.z;
-       gl_FragColor.a *= (1.0 - smoothstep(0.71, 0.992, abs(ndc.x)))
-                       * smoothstep(0.55, 0.68, -ndc.y);
-       #include <tonemapping_fragment>`,
-      );
-  };
-  const plane = new T.Mesh(new T.PlaneGeometry(27, 17), mat);
-  plane.rotation.x = -Math.PI / 2;
-  plane.receiveShadow = true;
-  scene.add(plane);
 
   const cool = new T.Color(0x8babef),
     warm = new T.Color(0xff833a);
@@ -96,37 +68,39 @@ export function lighting(scene: T.Scene) {
     const day = 1 - blue;
     const shade =
       0.92 + 0.08 * Math.sin(time * 0.81) + 0.035 * Math.cos(time * 1.7);
-    sun.position.set(
-      6.7 - 13.1 * dawn - 10.7 * blue,
-      10 - 6 * low,
-      8 + 2.5 * Math.sin(time * 0.17),
-    );
+    sun.position
+      .set(
+        6.7 - 13.1 * dawn - 10.7 * blue,
+        10 - 6 * low,
+        8 + 2.5 * Math.sin(time * 0.17),
+      )
+      .multiplyScalar(2.4);
     sun.color
       .setHex(0xffead0)
       .lerp(soft, dawn)
       .lerp(warm, dusk)
       .lerp(cool, blue);
     sun.intensity =
-      (2.55 * day + 0.72 * blue) *
-      (1 - 0.74 * cloud) *
+      (2.55 * day + 1.02 * blue) *
+      (1 - 0.64 * cloud) *
       shade *
       (1 - 0.23 * low);
-    ambient.color.setHex(0xfffcf3).lerp(sky, blue * 0.86 + day * cloud * 0.25);
+    ambient.color.setHex(0xfffcf3).lerp(sky, blue * 0.76 + day * cloud * 0.25);
     ambient.groundColor.setHex(0xd5b59e).lerp(ground, blue);
-    ambient.intensity = 1.62 * day + 1.02 * blue;
+    ambient.intensity = 1.62 * day + 1.18 * blue;
     rim.intensity = 0.83 + blue * 0.31;
-    mat.opacity = (0.17 + 0.25 * day) * (1 - 0.65 * cloud);
     scene.environmentIntensity =
-      (0.67 * day + 0.16 * blue) * (1 - 0.35 * cloud);
+      (0.67 * day + 0.25 * blue) * (1 - 0.35 * cloud);
     scene.environmentRotation.y = time * 0.34;
     // Track the passing fixture in the same road coordinates as the rails.
-    const lampX = nearestLamp(distance) / 100;
-    amber.position.set(lampX, 5.45, 3.21);
-    amber.intensity =
-      mix.places.bombay *
-      dark *
-      105 *
-      (1 - T.MathUtils.smoothstep(Math.abs(lampX), 8, 12));
+    const index = Math.round((distance - 14) / 32);
+    const pole = lane(index * 32 + 14, -5.1, distance);
+    amber.position.set(pole.x, 6.2, pole.z);
+    const intensity =
+      fixtureLight(index, dark, mix) *
+      (1 - T.MathUtils.smoothstep(Math.abs(pole.x), 8, 14));
+    amber.intensity = intensity * 156;
+    return intensity;
   }
   return {
     update,

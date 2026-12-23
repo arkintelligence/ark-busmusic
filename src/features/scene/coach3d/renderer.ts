@@ -8,10 +8,15 @@ import { makeWheels } from "./wheels";
 import { makeLuggage } from "./luggage";
 import { lighting } from "./lighting";
 
-const span = 13;
-const height = 5.6;
-const focus = 1.82;
-const eyeDistance = 41;
+import { makeTrackingShot } from "../world3d/camera";
+import { makeRoad } from "../world3d/road";
+import { makeSky } from "../world3d/sky";
+import { makeTraffic } from "../world3d/traffic";
+import { makeForest } from "../world3d/forest";
+import { makeBirds } from "../world3d/birds";
+import { makeBuildings } from "../world3d/buildings";
+import { makeFixtures } from "../world3d/fixtures";
+import { coachPose } from "../world3d/path";
 
 function release(scene: T.Scene) {
   const resources = new Set<T.Texture | T.Material | T.BufferGeometry>();
@@ -29,187 +34,128 @@ function release(scene: T.Scene) {
   scene.clear();
 }
 
-function lightsOnRoad(
-  ctx: Context,
-  head: T.Vector3,
-  tail: T.Vector3,
-  power: number,
-  fog: number,
-  wet: number,
-) {
-  if (power <= 0) return;
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  ctx.globalAlpha = power;
-  bloom(ctx, head.x + 261, head.y + 93, 428, 41, warm, 0.49);
-  bloom(ctx, head.x + 210, head.y + 88, 209, 14, warm, 0.29);
-  bloom(ctx, head.x, head.y + 134, 67, 115, warm, 0.51 * wet);
-  bloom(ctx, tail.x, tail.y + 178, 44, 111, "255 48 17", 0.46 * wet);
-  ctx.beginPath();
-  ctx.moveTo(head.x, head.y - 8);
-  ctx.lineTo(head.x + 635, head.y - 35);
-  ctx.lineTo(head.x + 635, head.y + 128);
-  ctx.lineTo(head.x, head.y + 9);
-  ctx.clip();
-  bloom(ctx, head.x + 45, head.y, 561, 120, warm, 0.23 + fog * 0.35);
-  ctx.restore();
-}
-
-// Reflect the actual camera image, including wheel rotation and all running
-// lamps. The strips break up on passing ripples and fade away from the tires.
-function mirror(
-  ctx: Context,
-  source: HTMLCanvasElement,
-  x: number,
-  y: number,
-  depth: number,
-  time: number,
-  wet: number,
-) {
-  if (wet < 0.02) return;
-  ctx.save();
-  ctx.translate(x, 0);
-  ctx.scale(1, -1);
-  const px = source.height / (height * 100);
-  for (let i = 0; i < 28; i++) {
-    const r = i / 28;
-    const offset =
-      (3 + 14 * r) * Math.sin(time * 11 + i * 37) * Math.sin(i * 18 + time * 9);
-    ctx.globalAlpha =
-      wet * (1 - r) ** 1.15 * (0.57 + 0.21 * Math.cos(187 * i + time * 8));
-    ctx.drawImage(
-      source,
-      0,
-      (depth - 14 * i - 14) * px,
-      source.width,
-      15 * px,
-      offset,
-      -y - i * 6 - 6,
-      span * 100,
-      6.5,
-    );
+// The soft occlusion under the chassis remains in overcast weather when
+// the directional shadow almost disappears.
+function contactShadow() {
+  const c = surface(768, 256);
+  c.translate(384, 128);
+  c.scale(60, 60);
+  bloom(c, 0, 0, 7.65, 2.23, "6 5 5", 1);
+  bloom(c, 0, 0, 6.54, 1.84, "5 4 4", 1);
+  for (const x of [-3.9, -1.9, 0.1, 2.1, 4.1])
+    bloom(c, x, 0, 2.82, 1.76, "5 5 5", 0.81);
+  for (const x of [-2.88, 3.34]) {
+    for (const z of [-1, 1]) {
+      bloom(c, x, z, 1.1, 0.56, "0 0 5", 0.95);
+      bloom(c, x, z, 0.63, 0.32, "3 3 3", 1);
+    }
   }
-  ctx.restore();
+  const map = new T.CanvasTexture(c.canvas);
+  map.colorSpace = T.SRGBColorSpace;
+  const mesh = new T.Mesh(
+    new T.PlaneGeometry(12.8, 256 / 60).rotateX(-Math.PI / 2),
+    new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
+  );
+  mesh.position.y = 0.009;
+  return mesh;
 }
 
 export function makeCoachRenderer(root: HTMLElement, source: HTMLImageElement) {
-  const canvas = document.createElement("canvas");
+  const canvas = root.querySelector<HTMLCanvasElement>(".world")!;
   const context = canvas.getContext("webgl2", {
-    alpha: true,
     antialias: true,
     powerPreference: "high-performance",
-    premultipliedAlpha: true,
   });
   if (!context) return null;
-  const renderer = new T.WebGLRenderer({
-    canvas,
-    context,
-    alpha: true,
-    antialias: true,
-  });
-  renderer.setClearColor(0x000000, 0);
+  const renderer = new T.WebGLRenderer({ canvas, context, antialias: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene();
-  const camera = new T.PerspectiveCamera(
-    (2 * Math.atan(height / (2 * eyeDistance)) * 180) / Math.PI,
-    span / height,
-    0.5,
-    80,
-  );
+  const shot = makeTrackingShot(canvas, source);
+  const sky = makeSky(root, scene);
   const light = lighting(scene);
+  const road = makeRoad(sky);
+  const scenery = [
+    road,
+    makeFixtures(),
+    makeBuildings(),
+    makeForest(root),
+    makeBirds(),
+    makeTraffic(),
+  ];
+  for (const item of scenery) scene.add(item.group);
+
   const body = makeBody(source, root);
-  const ripples = surface(650, 280);
-  ripples.globalCompositeOperation = "copy";
   const nose = makeNose();
   const wheels = makeWheels();
+  const coach = new T.Group();
   const sprung = new T.Group();
   sprung.position.y = 0.59;
   const carriage = new T.Group();
   carriage.position.y = -0.59;
-  carriage.add(body.group, makeLuggage(), nose.group);
+  const beam = new T.SpotLight(0xffce88, 0, 20, 0.44, 0.72, 1.78);
+  beam.position.set(5.61, 0.96, 0);
+  beam.target.position.set(11.5, -0.41, 0);
+  carriage.add(body.group, makeLuggage(), nose.group, beam, beam.target);
   sprung.add(carriage);
-  scene.add(sprung, wheels.group);
-
-  // Share a single tracked projection for shadows, water, spray and light
-  // bloom so their anchors never drift when the tracking camera rounds a bend.
+  coach.add(sprung, wheels.group, contactShadow());
+  scene.add(coach);
   const front = new T.Vector3(),
     rear = new T.Vector3();
   const head = new T.Vector3(),
     farHead = new T.Vector3(),
     tail = new T.Vector3();
-  function project(p: T.Vector3, attached = false) {
-    if (attached) p.applyMatrix4(carriage.matrixWorld);
-    p.project(camera);
-    p.x *= span * 50;
-    p.y *= -height * 50;
-    return p;
-  }
-  function resize(width: number, density: number) {
-    const size = Math.min(
-      1560,
-      Math.max(576, Math.round(width * 1.3 * Math.max(1.55, density))),
-    );
-    renderer.setSize(size, Math.round((size * height) / span), false);
-  }
 
+  function resize() {
+    const { w, h } = shot.resize();
+    renderer.setSize(w, h, false);
+    road.resize(w, h);
+  }
   function draw(
     ctx: Context,
     time: number,
-    distance: number,
+    distanceCm: number,
     night: number,
     wet: number,
     fog: number,
-    passing: number,
     honk: number,
     mix: Exposure,
   ) {
-    if (renderer.getContext().isContextLost()) return false;
+    if (renderer.getContext().isContextLost()) {
+      delete canvas.dataset.ready;
+      return false;
+    }
+    const distance = distanceCm / 100;
     const power = Math.min(1, 0.94 * night + 0.27 * fog + honk);
-    const near = suspension(distance + 334),
-      back = suspension(distance - 288);
+    const pose = coachPose(distance);
+    coach.rotation.y = pose.yaw;
+    coach.position.set(pose.x, 0, pose.z);
+    const near = suspension(distanceCm + 334),
+      back = suspension(distanceCm - 288);
     const pitch = Math.atan2(near - back, 622);
     sprung.rotation.z = pitch;
     sprung.rotation.x =
-      0.004 * Math.sin(time * 2.15) + 0.003 * Math.sin(time * 3.97);
+      pose.curvature * 0.76 +
+      0.004 * Math.sin(time * 2.15) +
+      0.003 * Math.sin(time * 3.97);
     sprung.position.y = 0.59 + (back + 288 * pitch) / 100;
-    wheels.update(distance / 100, wet);
+    wheels.update(distance, wet, pose.curvature);
     nose.update(time, power, night, wet);
+    beam.intensity = power * 275;
+    sky.update(time, distance, mix);
+    const passing = light.update(time, night, distance, mix);
     body.update(time, night, wet, passing, mix);
-    light.update(time, night, distance, mix);
-    const yaw =
-      0.535 + 0.102 * Math.sin(time * 0.116) + 0.018 * Math.sin(time * 0.29);
-    camera.position.set(
-      Math.sin(yaw) * eyeDistance,
-      3.11 + 0.29 * Math.cos(time * 0.138),
-      Math.cos(yaw) * eyeDistance,
-    );
-    camera.lookAt(0, focus, 0);
-    renderer.render(scene, camera);
-    project(front.set(3.34, 0, 1.06));
-    project(rear.set(-2.88, 0, 1.06));
-    project(head.set(5.53, 0.916, 0.91), true);
-    project(farHead.set(5.53, 0.916, -0.91), true);
-    project(tail.set(-5.39, 1.418, 1.234), true);
-
+    for (const item of scenery) item.update(time, distance, night, wet, mix);
+    shot.update(time, distance, coach);
+    road.reflect(renderer, scene, shot.camera, road.group, wet, time);
+    renderer.render(scene, shot.camera);
+    if (!canvas.dataset.ready) canvas.dataset.ready = "true";
+    shot.project(front.set(3.34, 0, 1.06), coach);
+    shot.project(rear.set(-2.88, 0, 1.06), coach);
+    shot.project(head.set(5.53, 0.916, 0.91), carriage);
+    shot.project(farHead.set(5.53, 0.916, -0.91), carriage);
+    shot.project(tail.set(-5.39, 1.418, 1.234), carriage);
     ctx.save();
-    const ground = (front.y + rear.y) * 0.5;
-    ctx.translate(-30, 11 - ground);
-    const left = -span * 50,
-      top = -height * 50;
-    if (wet > 0.02) {
-      // One cross-context copy for all the reflected strips, even in storms.
-      ripples.drawImage(canvas, 0, 0, 650, 280);
-      mirror(ctx, ripples.canvas, left, ground, ground - top, time, wet);
-    }
-    bloom(ctx, -38, ground + 3, 701, 53, "0 1 9", 0.93);
-    bloom(ctx, -52, ground - 6, 611, 33, "0 0 5", 0.87);
-    for (const tire of [rear, front]) {
-      bloom(ctx, tire.x, tire.y, 128, 16, "1 1 6", 0.92);
-      bloom(ctx, tire.x, tire.y, 56, 7, "0 0 0", 1);
-    }
-    lightsOnRoad(ctx, head, tail, power, fog, wet);
-    ctx.drawImage(canvas, left, top, span * 100, height * 100);
     ctx.globalCompositeOperation = "lighter";
     for (const point of [head, farHead]) {
       bloom(ctx, point.x, point.y, 69, 54, warm, 0.39 * power);
@@ -233,10 +179,12 @@ export function makeCoachRenderer(root: HTMLElement, source: HTMLImageElement) {
     draw,
     resize,
     dispose() {
+      delete canvas.dataset.ready;
+      sky.dispose();
+      road.dispose();
       light.dispose();
       release(scene);
       renderer.dispose();
-      renderer.forceContextLoss();
     },
   };
 }

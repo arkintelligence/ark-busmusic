@@ -279,6 +279,7 @@ export function makeWheels() {
     group.add(mesh);
   }
   const pose = new Matrix4();
+  const steer = new Matrix4();
   const flip = new Matrix4().makeRotationY(Math.PI);
   for (const [i, sign] of [1, -1].entries()) {
     tires.setMatrixAt(i, pose.makeTranslation(front, 0, sign * track));
@@ -288,19 +289,30 @@ export function makeWheels() {
       pose.makeTranslation(rear, 0, sign * (track - 0.345)),
     );
   }
-  for (const mesh of [frontRims, rearRims])
+  for (const mesh of [tires, frontRims, rearRims])
     mesh.instanceMatrix.setUsage(DynamicDrawUsage);
 
-  function rotate(mesh: InstancedMesh, x: number, angle: number) {
-    pose.makeRotationZ(angle).setPosition(x, 0, track);
-    mesh.setMatrixAt(0, pose);
-    mesh.setMatrixAt(1, pose.multiply(flip).setPosition(x, 0, -track));
-    mesh.instanceMatrix.needsUpdate = true;
-  }
-  function update(distance: number, wet: number) {
+  function update(distance: number, wet: number, curvature = 0) {
     const angle = (distance / loadedRadius) % turn;
-    rotate(frontRims, front, -angle);
-    rotate(rearRims, rear, -angle - 0.32);
+    // Ackermann steering. Both front wheels point along circles about
+    // a common centre on the rear axle, with the inside tyre turning more.
+    for (let i = 0; i < 2; i++) {
+      const side = i === 0 ? track : -track;
+      steer.makeRotationY(
+        Math.atan2((front - rear) * curvature, 1 + side * curvature),
+      );
+      tires.setMatrixAt(i, pose.copy(steer).setPosition(front, 0, side));
+      pose.makeRotationZ(-angle).premultiply(steer);
+      if (i) pose.multiply(flip);
+      frontRims.setMatrixAt(i, pose.setPosition(front, 0, side));
+      pose.makeRotationZ(-angle - 0.32);
+      if (i) pose.multiply(flip);
+      rearRims.setMatrixAt(i, pose.setPosition(rear, 0, side));
+    }
+    tires.instanceMatrix.needsUpdate =
+      frontRims.instanceMatrix.needsUpdate =
+      rearRims.instanceMatrix.needsUpdate =
+        true;
     map.offset.x = angle / turn;
     rubber.roughness = 0.86 - wet * 0.43;
     enamel.roughness = 0.46 - wet * 0.16;

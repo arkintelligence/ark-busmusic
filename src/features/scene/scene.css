@@ -116,6 +116,27 @@
     padding-top: 85px;
   }
 }
+.world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+.world[data-ready] {
+  visibility: visible;
+}
+.world[data-ready] ~ .film-shade:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(7 10 20 / 59%),
+    rgb(8 12 22 / 24%) 31%,
+    transparent 57%
+  );
+}
 .driving {
   left: 0;
   width: 100%;

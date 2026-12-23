@@ -64,13 +64,12 @@ export function startDrive(
   }
   let fallback: ReturnType<typeof prepareCoach> | undefined;
   let reflection: ReturnType<typeof makeReflection> | undefined;
-  const grain = makeAsphalt();
-  const panorama = createPanorama(root);
-  panorama.resize();
-  const trees = createTrees(root);
+  let grain: ReturnType<typeof makeAsphalt> | undefined;
+  let panorama: ReturnType<typeof createPanorama> | undefined;
+  let trees: ReturnType<typeof createTrees> | undefined;
   const expose = createExposure(read().journey);
   let view = viewGeometry(canvas, vehicle);
-  model?.resize(view.scale * 1000, view.density);
+  model?.resize();
   let weather = createWeather(air, road, vehicle);
   let honk = 0,
     time = 0;
@@ -88,28 +87,33 @@ export function startDrive(
     honk += (Number(state.honking) - honk) * (1 - Math.exp(-20 * dt));
     time += dt;
     const distance = time * metresPerSecond * 100;
-    panorama.draw(time, mix);
     const { scale, center, baseline, left, right, density, bottom } = view;
     ctx.resetTransform();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.scale(density, density);
     ctx.translate(center, baseline);
     ctx.scale(scale, scale);
-    trees(ctx, mix, distance, left, right);
-    paintRoad(ctx, left, right, distance, night, wet, grain, bottom, mix);
-    const exposure = paintVerge(
-      ctx,
-      mix.places,
-      left,
-      right,
-      distance,
-      night,
-      wet,
-    );
-    ctx.translate(6 * Math.sin(time * 0.79) + 2 * Math.sin(time * 1.6), 0);
-    if (
-      !model?.draw(ctx, time, distance, night, wet, fog, exposure, honk, mix)
-    ) {
+    if (!model?.draw(ctx, time, distance, night, wet, fog, honk, mix)) {
+      if (!panorama) {
+        panorama = createPanorama(root);
+        panorama.resize();
+      }
+      trees ??= createTrees(root);
+      grain ??= makeAsphalt();
+      panorama.draw(time, mix);
+      trees(ctx, mix, distance, left, right);
+      paintRoad(ctx, left, right, distance, night, wet, grain, bottom, mix);
+      const exposure = paintVerge(
+        ctx,
+        mix.places,
+        left,
+        right,
+        distance,
+        night,
+        wet,
+      );
+      ctx.translate(6 * Math.sin(time * 0.79) + 2 * Math.sin(time * 1.6), 0);
+
       // Preserve the trip on devices with WebGL2 blocked or temporarily lost.
       fallback ??= prepareCoach(vehicle, root);
       reflection ??= makeReflection(fallback.day);
@@ -168,8 +172,8 @@ export function startDrive(
   };
   const observer = new ResizeObserver(() => {
     view = viewGeometry(canvas, vehicle);
-    model?.resize(view.scale * 1000, view.density);
-    panorama.resize();
+    model?.resize();
+    panorama?.resize();
     weather = createWeather(air, road, vehicle);
     refresh();
   });
