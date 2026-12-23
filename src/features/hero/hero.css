@@ -47,8 +47,9 @@
 .hero h1 {
   --delay: 0.26s;
   margin-top: 16px;
-  font: 800 clamp(3.25rem, 16vw, 7rem)/0.86 var(--display);
-  letter-spacing: -0.025em;
+  font: 850 11.5vw/1 Geist, sans-serif;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
   color: #fff1d6;
   text-shadow:
     0 0.025em #bc4923,
@@ -245,7 +246,7 @@ html:not([lang="en"]) :is(.track-count, .route-line h2) {
     font-size: 11px;
   }
   .hero h1 {
-    font-size: min(12.5vw, 17.8svh, 11rem);
+    font-size: min(9vw, 14svh, 9rem);
     margin-top: 20px;
   }
   .route-line {
@@ -260,7 +261,7 @@ html:not([lang="en"]) :is(.track-count, .route-line h2) {
     padding: 100px 12px 12px;
   }
   .hero h1 {
-    font-size: min(16vw, 8.3svh);
+    font-size: min(11.5vw, 8.3svh);
     margin-top: 12px;
   }
   .hero-actions {
@@ -284,7 +285,7 @@ html:not([lang="en"]) :is(.track-count, .route-line h2) {
 }
 @media (min-width: 640px) and (max-height: 700px) {
   .hero h1 {
-    font-size: min(12vw, 15svh);
+    font-size: min(9vw, 12svh);
   }
   .hero-actions {
     margin-top: 14px;
@@ -295,7 +296,7 @@ html:not([lang="en"]) :is(.track-count, .route-line h2) {
     align-items: center;
   }
   .hero h1 {
-    font-size: clamp(2.25rem, 6.6vw, 4rem);
+    font-size: min(11.5vw, 8svh, 4rem);
     margin-top: 6px;
   }
   .hero-actions {
@@ -325,7 +326,7 @@ html:not([lang="en"]) :is(.track-count, .route-line h2) {
     padding: 54px 10px 2px;
   }
   .hero h1 {
-    font-size: min(7vw, 12svh);
+    font-size: min(5.2vw, 10svh);
   }
   .hero .route-line {
     gap: 6px;

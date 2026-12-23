@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { storage } from "../../shared/storage";
+import { brand } from "../../shared/brand";
 
 export function useShare() {
   const [state, setState] = useState<"ready" | "copied" | "manual">("ready");
-  const url = location.origin + location.pathname;
+  const url = brand.url;
   useEffect(() => {
     if (state !== "copied") return;
     const timer = setTimeout(() => setState("ready"), 2400);
@@ -12,7 +13,7 @@ export function useShare() {
   async function share() {
     try {
       if (navigator.share) {
-        await navigator.share({ title: document.title, url });
+        await navigator.share({ title: brand.name, url });
         storage.write("shared", true);
         return;
       }

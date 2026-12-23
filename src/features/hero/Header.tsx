@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { brand } from "../../shared/brand";
+import { InstagramLink } from "../../shared/Contact";
 import { DriverButton, type DriverProps } from "../driver/Driver";
 import { ChaiButton } from "../driver/ChaiButton";
 
@@ -47,7 +48,10 @@ export function Header({
         </span>
       </a>
       <div className="header-controls">
-        <Clock />
+        <div className="header-meta">
+          <InstagramLink compact />
+          <Clock />
+        </div>
         <DriverButton {...driver} />
         <ChaiButton onClick={openChai} copy={copy} />
       </div>

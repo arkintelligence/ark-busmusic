@@ -6,7 +6,6 @@ import { journeyLabels } from "../journey/labels.ts";
 type Ticket = {
   track: Track;
   route: Pick<Route, "playlistLabel" | "locale">;
-  displayName: string;
   journey: Journey;
 };
 
@@ -24,10 +23,10 @@ const services = {
 };
 
 async function loadArtwork(ticket: Ticket, family: string) {
-  const { track, route, displayName, journey } = ticket;
+  const { track, route, journey } = ticket;
   const labels = journeyLabels(route.locale);
   const sample = [
-    displayName,
+    brand.name,
     track.title,
     track.rawTitle,
     track.artist,
@@ -54,7 +53,7 @@ function drawPaper(ctx: Context, extraHeight: number, light: Journey["light"]) {
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
   // All print coordinates are relative to the top of the centered paper.
-  const paperHeight = 1412 + extraHeight;
+  const paperHeight = 1528 + extraHeight;
   ctx.translate(0, (HEIGHT - paperHeight) / 2);
   const paper = new Path2D();
   paper.roundRect(66, 0, WIDTH - 132, paperHeight, 44);
@@ -129,18 +128,16 @@ function drawHeader(
   ctx: Context,
   logo: HTMLImageElement,
   family: string,
-  { route, displayName, journey }: Ticket,
+  { route, journey }: Ticket,
 ) {
   const labels = journeyLabels(route.locale);
   ctx.drawImage(logo, LEFT - 12, 92, 104, 104);
   ctx.fillStyle = INK;
-  ctx.font = `800 29px ${family}`;
-  ctx.letterSpacing = "4px";
-  ctx.fillText(brand.name.toUpperCase(), 224, 122, 474);
-  ctx.letterSpacing = "0px";
+  ctx.font = "800 42px Geist, sans-serif";
+  ctx.fillText(brand.name, 238, 138, 456);
   ctx.fillStyle = MUTED;
-  ctx.font = `400 28px ${family}`;
-  ctx.fillText(displayName, 224, 172, 474);
+  ctx.font = "400 26px Geist, sans-serif";
+  ctx.fillText(`Instagram ${brand.handle}`, 238, 180, 456);
   label(ctx, services[journey.light].name, RIGHT, 145, "right");
   label(ctx, "BOARDING", LEFT, 275);
   label(ctx, "WEATHER", RIGHT, 275, "right");
@@ -168,8 +165,8 @@ function drawStamp(ctx: Context, family: string) {
   }
   ctx.textAlign = "center";
   ctx.font = `800 21px ${family}`;
-  ctx.fillText("ARK", 0, -23);
-  ctx.fillText("DELUXE", 0, 42, 76);
+  ctx.fillText("TRIP", 0, -23);
+  ctx.fillText("PASS", 0, 42, 76);
   ctx.font = `800 49px ${family}`;
   ctx.fillText("’90s", 0, 18, 98);
   ctx.restore();
@@ -216,6 +213,11 @@ function drawStub(
   ctx.font = `800 41px ${family}`;
   ctx.fillText(brand.domain, LEFT, 1292);
   label(ctx, "PASSENGER COPY", RIGHT, 1288, "right");
+  ctx.fillStyle = MUTED;
+  ctx.font = "400 28px Geist, sans-serif";
+  brand.address.forEach((line, i) =>
+    ctx.fillText(line, LEFT, 1344 + i * 38, PRINT_WIDTH),
+  );
 }
 
 export async function renderTicket(ticket: Ticket): Promise<Blob> {

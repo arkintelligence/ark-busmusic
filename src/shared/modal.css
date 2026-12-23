@@ -94,10 +94,6 @@
 .qr[aria-expanded="true"] svg {
   width: 260px;
 }
-.support-card a {
-  color: var(--ember-soft);
-  font-weight: 600;
-}
 .support-card .copy {
   font-size: 12px;
   color: #fffb;
@@ -130,7 +126,7 @@
 .share-sheet p {
   font-size: 14px;
 }
-.share-sheet img {
+.share-sheet > img {
   height: 104px;
   object-fit: contain;
 }
@@ -143,7 +139,7 @@
   color: var(--dusk);
   font-weight: 600;
 }
-@media (max-height: 620px) {
+@media (max-height: 740px) {
   .support-cat {
     height: 76px;
     width: 76px;
@@ -152,6 +148,21 @@
     padding: 20px;
   }
   .support-card {
-    padding-top: 28px;
+    padding: 28px 14px 12px;
+    gap: 10px;
+  }
+  .support-card .contact-links a {
+    padding-inline: 8px;
+  }
+  .qr[aria-expanded="false"] svg {
+    width: min(150px, 22svh);
+  }
+}
+@media (max-height: 600px) {
+  .support-cat {
+    display: none;
+  }
+  .support-card {
+    padding-top: 14px;
   }
 }

@@ -4,8 +4,6 @@
   "hreflang": "en-IN",
   "ogLocale": "en_IN",
   "brand": {
-    "display": "बस ड्राइवर",
-    "name": "Bus Driver",
     "road": "1994",
     "service": "Deluxe Service",
     "description": "A trip back to the cassette days. Pick a route, roll the window down and listen to the songs that filled India's highway buses."
@@ -40,7 +38,7 @@
       "other": "{count} tracks"
     },
     "empty": "No tracks came back from this playlist.",
-    "share": "Share the bus",
+    "share": "Share website",
     "copied": "Link copied",
     "shuffle": "Shuffle the bus"
   },
@@ -56,14 +54,12 @@
     "share": "Share your ticket",
     "sharing": "One moment…",
     "dismiss": "Not now",
-    "imageAlt": "A bus ticket for the song playing now",
-    "shareText": "बस ड्राइवर · ARK Intelligence"
+    "imageAlt": "A bus ticket for the song playing now"
   },
   "share": {
-    "dialog": "Share Bus Driver",
-    "headline": "ek share kar do na",
-    "body": "Someone you know still knows every word to these. There's room on the bus.",
-    "action": "Send it to one person",
+    "dialog": "Share website",
+    "body": "Share our website with a friend.",
+    "action": "Share link",
     "copied": "Link copied",
     "dismiss": "Not right now"
   },
@@ -84,16 +80,17 @@
     "horn": "Horn"
   },
   "driver": {
-    "who": "Who's driving?"
+    "who": "Contact us"
   },
   "chai": {
-    "chip": "Chai for the driver",
-    "dialog": "Buy the driver a chai",
-    "title": "Keep the bus on the road",
+    "chip": "Visit us",
+    "dialog": "Website QR code",
+    "title": "Scan the code to visit our website.",
     "enlarge": "Show the QR code bigger",
     "shrink": "Close the QR code",
     "copied": "Copied",
-    "later": "Maybe later"
+    "later": "Maybe later",
+    "copy": "Copy website link"
   },
   "switcher": {
     "label": "Language"

@@ -1,4 +1,6 @@
 import type { Copy } from "../../catalog";
+import { brand } from "../../shared/brand";
+import { Contact } from "../../shared/Contact";
 import { useShare } from "./useShare";
 
 export function ShareSheet({ copy, close }: { copy: Copy; close: () => void }) {
@@ -6,8 +8,9 @@ export function ShareSheet({ copy, close }: { copy: Copy; close: () => void }) {
   return (
     <div className="share-sheet glass">
       <img src="/media/cat.png" alt="" />
-      <h2>{copy.share.headline}</h2>
+      <h2>{brand.name}</h2>
       <p>{copy.share.body}</p>
+      <Contact />
       {state === "manual" ? (
         <input
           readOnly

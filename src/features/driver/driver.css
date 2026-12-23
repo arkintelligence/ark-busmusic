@@ -181,13 +181,13 @@ html:not([lang="en"]) .brand small {
   padding: 16px;
 }
 .driver-bio,
-.ark-follow,
 .driver-chai {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .driver-bio {
+  margin-bottom: 16px;
   gap: 16px;
   font-size: 14px;
   color: white;
@@ -201,7 +201,6 @@ html:not([lang="en"]) .brand small {
   font-size: 12px;
   color: #ffffffb3;
 }
-.ark-follow,
 .driver-chai {
   width: 100%;
   border-radius: 999px;
@@ -213,27 +212,11 @@ html:not([lang="en"]) .brand small {
   color: white;
   transition: transform 0.2s;
 }
-.ark-follow {
-  background: linear-gradient(135deg, #ffda72, #fa7e1e, #d62976, #962fbf);
-}
-.ark-follow img {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #fff8ed;
-}
-.ark-follow:hover,
 .driver-chai:hover {
   transform: scale(1.015);
 }
 .driver-chai {
   border: 1px solid #fff3;
-}
-.driver-caption {
-  margin-top: 10px;
-  font-size: 11px;
-  color: #ffffff8c;
-  text-align: center;
 }
 @media (min-width: 640px) {
   header {

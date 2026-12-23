@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Copy, Route, Track } from "../../catalog";
+import { brand } from "../../shared/brand";
 import type { Journey } from "../journey/journey";
 import { journeyLabels } from "../journey/labels";
 import { renderTicket } from "./renderTicket";
@@ -16,12 +17,7 @@ type TicketProps = {
 type PrintedTicket = { status: "ready"; file: File; url: string };
 type Preview = PrintedTicket | { status: "printing" | "failed" };
 
-function useTicketPreview(
-  track: Track,
-  route: Route,
-  displayName: string,
-  journey: Journey,
-) {
+function useTicketPreview(track: Track, route: Route, journey: Journey) {
   const [attempt, setAttempt] = useState(0);
   const [preview, setPreview] = useState<Preview>({ status: "printing" });
 
@@ -31,7 +27,7 @@ function useTicketPreview(
     setPreview({ status: "printing" });
 
     async function print() {
-      const blob = await renderTicket({ track, route, displayName, journey });
+      const blob = await renderTicket({ track, route, journey });
       if (!active) return;
       const file = new File([blob], "ark-intelligence-ticket.png", {
         type: "image/png",
@@ -50,7 +46,7 @@ function useTicketPreview(
       active = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [attempt, track, route, displayName, journey]);
+  }, [attempt, track, route, journey]);
 
   return { preview, retry: () => setAttempt((value) => value + 1) };
 }
@@ -73,14 +69,10 @@ async function sendTicket({ file, url }: PrintedTicket, text: string) {
 
 export function Ticket({ track, route, journey, copy, close }: TicketProps) {
   const { ticket } = copy;
-  const { preview, retry } = useTicketPreview(
-    track,
-    route,
-    copy.brand.display,
-    journey,
-  );
+  const { preview, retry } = useTicketPreview(track, route, journey);
   const labels = journeyLabels(route.locale);
   const imageAlt = [
+    brand.name,
     ticket.imageAlt,
     track.title.trim() || track.rawTitle,
     labels[journey.place],
@@ -93,7 +85,7 @@ export function Ticket({ track, route, journey, copy, close }: TicketProps) {
     if (sharing || preview.status !== "ready") return;
     setSharing(true);
     try {
-      await sendTicket(preview, ticket.shareText);
+      await sendTicket(preview, `${brand.name} · ${brand.url}`);
     } finally {
       setSharing(false);
     }

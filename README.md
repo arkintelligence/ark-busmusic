@@ -1,6 +1,6 @@
-# ARK Bus Music
+# Ark Intelligence
 
-A browser music player from [ARK Intelligence](https://arkintelligence.in/). Pick a playlist and ride through Bombay, Munnar and Jaisalmer. The scenery changes automatically, or you can choose a location, time of day and weather from the menu below the logo.
+A browser music player from [Ark Intelligence](https://arkintelligence.in/). Pick a playlist and ride through Bombay, Munnar and Jaisalmer. The scenery changes automatically, or you can choose a location, time of day and weather from the menu below the logo.
 
 ## Run locally
 
@@ -47,6 +47,12 @@ location / {
 | T | Open the ticket |
 | H | Sound the horn |
 | ? | Show keyboard shortcuts |
+
+## Contact
+
+[arkintelligence.in](https://arkintelligence.in/) · [Instagram @arkintelligence_](https://www.instagram.com/arkintelligence_/)
+
+Floor 403, Asopalav Avenue, Nana Mava Main Rd, behind Mahatma Gandhi School, Satyam Park, Shastri Nagar, Rajkot, Gujarat 360005
 
 ## Credits
 

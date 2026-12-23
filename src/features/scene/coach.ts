@@ -1,3 +1,4 @@
+import { brand } from "../../shared/brand";
 import { amber, bloom, lamp, surface, warm, type Context } from "./optics";
 
 // Each model unit represents one centimetre on a 10 m coach.
@@ -15,11 +16,31 @@ const windows = [
 ];
 const red = "255 42 18";
 
+// Paint the company plate between the two flower motifs before lighting the bus.
+function paintNameplate(ctx: Context) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(502, 285, 250, 54, 9);
+  ctx.fillStyle = "#064846";
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#e1ad62";
+  ctx.stroke();
+  ctx.font = "italic bold 32px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffe2aa";
+  ctx.shadowColor = "#270e06";
+  ctx.shadowOffsetY = 2;
+  ctx.fillText(brand.name, 627, 321, 228);
+  ctx.restore();
+}
+
 export function prepareCoach(image: HTMLImageElement) {
   // Two exposure passes use identical geometry, including the wheel centres.
   const day = surface(1250, 500);
   day.imageSmoothingQuality = "high";
   day.drawImage(image, 0, 0, 1250, 500);
+  paintNameplate(day);
   const night = surface(1250, 500);
   night.drawImage(day.canvas, 0, 0);
   night.globalCompositeOperation = "source-atop";

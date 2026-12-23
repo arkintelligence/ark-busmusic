@@ -54,7 +54,7 @@ export function startDrive(
   const ctx = canvas.getContext("2d");
   if (!ctx || !vehicle.naturalWidth) return;
   const coach = prepareCoach(vehicle);
-  const reflection = makeReflection(vehicle);
+  const reflection = makeReflection(coach.day);
   const grain = makeAsphalt();
   const panorama = createPanorama(root);
   const trees = createTrees(root);

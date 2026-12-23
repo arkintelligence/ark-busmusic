@@ -1,6 +1,7 @@
 import { useDisc } from "./useDisc";
 import type { Copy } from "../../catalog";
 import { showArtworkFallback, trackArtwork } from "../../shared/artwork";
+import { brand } from "../../shared/brand";
 import { Icon, SwitchingIcon } from "../../shared/Icon";
 import { DriverButton, type DriverProps } from "../driver/Driver";
 import { SeekBar, Slider } from "./SeekBar";
@@ -86,7 +87,7 @@ export function Deck({
               <p className="truncate" title={p.track?.title}>
                 {p.track?.title ?? labels.tuning}
               </p>
-              <p className="truncate">{p.track?.artist ?? copy.brand.name}</p>
+              <p className="truncate">{p.track?.artist ?? brand.name}</p>
             </div>
             <SeekBar
               key={"seek-" + p.track?.id}

@@ -1,0 +1,65 @@
+.company-contact {
+  width: 100%;
+  font-size: 12px;
+  line-height: 1.6;
+  font-style: normal;
+  color: #ffffffc7;
+  text-align: center;
+}
+.company-contact > span {
+  display: block;
+  max-width: 46ch;
+  margin: 10px auto 0;
+  text-wrap: balance;
+  user-select: text;
+}
+.contact-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.contact-links a,
+.instagram-compact {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #ffffff30;
+  border-radius: 999px;
+  min-height: 36px;
+  padding: 6px 11px;
+  color: #fff2df;
+  font-weight: 600;
+  background: #ffffff0d;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.contact-links a:hover,
+.instagram-compact:hover {
+  background: #ff9a4524;
+  border-color: var(--ember);
+}
+.contact-links img {
+  width: 18px;
+  height: 18px;
+  background: #fff8ed;
+  border-radius: 50%;
+}
+.instagram-compact {
+  min-height: 32px;
+  width: 32px;
+  padding: 0;
+  background: #15080370;
+}
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+@media (max-width: 359px), (max-height: 540px) and (min-aspect-ratio: 6/5) {
+  .instagram-compact {
+    display: none;
+  }
+}

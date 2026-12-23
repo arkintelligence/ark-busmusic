@@ -15,14 +15,16 @@ export function makeAsphalt() {
   return ctx.canvas;
 }
 
-export function makeReflection(coach: HTMLImageElement) {
+export function makeReflection(coach: HTMLCanvasElement) {
   const ctx = surface(800, 176);
+  const step = coach.height / 198;
   // Break the vertical reflection into water ripples. Keep the contacts crisp.
   for (let row = 0; row < 176; row++) {
     const spread = row / 176;
     const shift = Math.sin(row * 2.4) * spread * 19 + 3 * Math.sin(row * 0.4);
     ctx.globalAlpha = (0.44 + Math.random() * 0.45) * (1 - spread) ** 1.35;
-    ctx.drawImage(coach, 0, 789 - row * 4, 1983, 7, shift, row, 800, 1);
+    const y = coach.height - (row + 1) * step;
+    ctx.drawImage(coach, 0, y, coach.width, step * 1.75, shift, row, 800, 1);
   }
   const soft = surface(800, 176);
   soft.filter = "blur(1.6px)";

@@ -4,7 +4,7 @@
     "short": "90s",
     "href": "/",
     "locale": "en",
-    "playlistLabel": "90s Bus Driver Playlist",
+    "playlistLabel": "90s Road Trip",
     "playlistRoad": "NH 48 · Delhi – Mumbai",
     "heroLine": "All night on NH 48",
     "count": 225
@@ -14,9 +14,9 @@
     "short": "Nostalgic",
     "href": "/bus-driver-ki-playlist",
     "locale": "en",
-    "playlistLabel": "Bus Driver Ki Playlist",
+    "playlistLabel": "Nostalgic Hits",
     "playlistRoad": "NH 44 · Nagpur – Hyderabad",
-    "heroLine": "Bus Driver Ki Playlist",
+    "heroLine": "Nostalgic Hits",
     "count": 54
   },
   {
@@ -54,9 +54,9 @@
     "short": "Punjabi",
     "href": "/punjabi-bus-driver-playlist",
     "locale": "en",
-    "playlistLabel": "Punjabi Bus Driver Playlist",
+    "playlistLabel": "Punjabi Road Trip",
     "playlistRoad": "NH 44 · Delhi – Chandigarh",
-    "heroLine": "Punjabi Bus Driver Playlist",
+    "heroLine": "Punjabi Road Trip",
     "count": 61
   },
   {
@@ -114,9 +114,9 @@
     "short": "বাংলা",
     "href": "/bn/bengali-bus-driver-playlist",
     "locale": "bn",
-    "playlistLabel": "বাংলা বাস ড্রাইভার প্লেলিস্ট",
+    "playlistLabel": "বাংলা গানের প্লেলিস্ট",
     "playlistRoad": "NH 16 · কলকাতা – খড়গপুর",
-    "heroLine": "বাংলা বাস ড্রাইভার প্লেলিস্ট",
+    "heroLine": "বাংলা গানের প্লেলিস্ট",
     "count": 1081
   },
   {

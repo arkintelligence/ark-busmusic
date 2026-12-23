@@ -7,7 +7,6 @@ import {
   type Track,
 } from "../../catalog";
 import { storage } from "../../shared/storage";
-import { brand } from "../../shared/brand";
 import { flipShuffle, moveIndex, restoreQueue } from "./order";
 
 type Station = ReturnType<typeof restoreQueue> & {
@@ -67,7 +66,6 @@ export function useStation() {
           station: { ...order, route, original, autoplay, revision },
         });
         document.documentElement.lang = route.locale;
-        document.title = route.playlistLabel + " — " + brand.name;
         window.scrollTo(0, 0);
       } catch {
         if (revision === request.current) setFailed(route);

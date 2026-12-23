@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { brand } from "../../shared/brand";
+import { Contact } from "../../shared/Contact";
 import { Icon } from "../../shared/Icon";
 import type { Copy } from "../../catalog";
 import "./driver.css";
@@ -77,18 +78,7 @@ export function DriverPanel({
           <p>{copy.brand.description}</p>
         </div>
       </div>
-      <a
-        className="ark-follow glint"
-        href={brand.url}
-        target="_blank"
-        rel="noopener"
-      >
-        <img alt="" src={brand.logo} />
-        {brand.domain}
-      </a>
-      <p className="driver-caption">
-        {copy.brand.display} · {copy.brand.name}
-      </p>
+      <Contact />
       <button className="driver-chai" onClick={openChai}>
         <Icon name="cup" size={16} />
         {copy.chai.dialog}

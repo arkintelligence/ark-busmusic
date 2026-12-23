@@ -1,6 +1,7 @@
-import { Fragment, useMemo, type RefObject, type CSSProperties } from "react";
+import { Fragment, type RefObject, type CSSProperties } from "react";
 import { withCount, type Copy, type Route } from "../../catalog";
 import { Icon } from "../../shared/Icon";
+import { brand } from "../../shared/brand";
 import { ChaiButton } from "../driver/ChaiButton";
 import "./hero.css";
 
@@ -25,6 +26,8 @@ function splitTitle(label: string, locale: string) {
   );
 }
 
+const words = splitTitle(brand.name, "en");
+
 type Props = {
   caption: string;
   copy: Copy;
@@ -45,10 +48,6 @@ export function Hero({
   pulse,
   openChai,
 }: Props) {
-  const words = useMemo(
-    () => splitTitle(copy.brand.display, copy.locale),
-    [copy],
-  );
   return (
     <section className="hero">
       <div className="hero-content">
@@ -60,7 +59,8 @@ export function Hero({
           className={
             "rise " + (route.slug === "desh-bhakti-songs" ? "tricolor" : "")
           }
-          aria-label={copy.brand.display}
+          lang="en"
+          aria-label={brand.name}
         >
           <span aria-hidden="true">
             {words.map((word, i) => (
