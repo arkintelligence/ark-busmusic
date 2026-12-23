@@ -7,7 +7,13 @@ import {
   type RefObject,
 } from "react";
 import { Icon } from "../../shared/Icon";
-import { conditions, lights, places, type Journey } from "./journey";
+import {
+  conditions,
+  lights,
+  photoLight,
+  places,
+  type Journey,
+} from "./journey";
 import { journeyLabels } from "./labels";
 import { SkyIcon } from "./SkyIcon";
 import "./journey.css";
@@ -180,9 +186,9 @@ export function JourneyPicker({
             select={(place) => change({ place })}
           >
             {(value) => (
-              <span className="journey-view">
+              <span className="journey-view" data-light={light}>
                 <img
-                  src={`/journey/${value}-${light}.webp`}
+                  src={`/journey/${value}-${photoLight(light)}.webp`}
                   alt=""
                   draggable={false}
                 />
@@ -197,10 +203,10 @@ export function JourneyPicker({
             select={(light) => change({ light })}
           >
             {(value) => (
-              <>
+              <span className="journey-condition">
                 <SkyIcon light={value} />
                 {copy[value]}
-              </>
+              </span>
             )}
           </Choices>
           <Choices
@@ -210,7 +216,7 @@ export function JourneyPicker({
             select={(weather) => change({ weather })}
           >
             {(value) => (
-              <span className="journey-weather">
+              <span className="journey-condition">
                 <SkyIcon weather={value} light={light} />
                 {copy[value]}
               </span>

@@ -46,7 +46,7 @@
   animation: journey-label 400ms var(--ease-glide);
 }
 .journey-summary:lang(en) {
-  min-width: 8.7em;
+  min-width: 9.25em;
 }
 @keyframes journey-label {
   from {
@@ -107,7 +107,7 @@
   position: absolute;
   left: 0;
   top: calc(100% + 10px);
-  width: min(334px, calc(100vw - 2 * var(--edge)));
+  width: min(364px, calc(100vw - 2 * var(--edge)));
   max-height: calc(
     100dvh - var(--top) - var(--button-h) - 24px - env(safe-area-inset-bottom)
   );
@@ -320,6 +320,15 @@
   z-index: -1;
   transition: transform 340ms var(--ease-glide);
 }
+.journey-view[data-light="dawn"] img {
+  filter: brightness(0.88) sepia(0.29) hue-rotate(-17deg);
+}
+.journey-view[data-light="dusk"] img {
+  filter: brightness(0.72) sepia(0.58) saturate(1.75) hue-rotate(-20deg);
+}
+.journey-options:has(.journey-view) {
+  gap: 5px;
+}
 .journey-options label:hover img {
   transform: scale(1.06);
 }
@@ -352,7 +361,7 @@
   border-radius: 50%;
   background: var(--ember-soft);
 }
-.journey-weather {
+.journey-condition {
   padding: 7px 0;
   display: grid;
   justify-items: center;
@@ -394,7 +403,7 @@
   .journey-view {
     height: 56px;
   }
-  .journey-weather {
+  .journey-condition {
     padding: 5px 0;
   }
 }
@@ -422,7 +431,7 @@
   .journey-view span {
     padding-bottom: 4px;
   }
-  .journey-weather {
+  .journey-condition {
     gap: 2px;
     padding-block: 4px;
   }
@@ -474,7 +483,7 @@
     left: 50%;
     translate: -50% 0;
     transform-origin: center top;
-    width: min(320px, 90vw);
+    width: min(364px, 90vw);
   }
 }
 
@@ -502,13 +511,26 @@
   .journey-card fieldset {
     margin-top: 4px;
   }
-  .journey-weather {
+  .journey-condition {
     display: flex;
     padding: 5px 0;
     align-items: center;
   }
-  .journey-weather svg {
+  .journey-condition svg {
     width: 15px;
+  }
+}
+/* Keep whole place names readable at small widths. */
+@media (max-width: 379px) {
+  .journey-options:has(.journey-view) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .journey-options label:has(.journey-view) {
+    grid-column: span 2;
+  }
+  .journey-options label:has(.journey-view):nth-child(n + 4) {
+    grid-column: span 3;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -62,26 +62,58 @@ export function makeSky() {
   const rays = crepuscularRays();
 
   return (ctx: Context, frame: Frame, time: number, mix: Exposure) => {
-    const { night, storm, rain, mist } = mix;
+    const { night, storm, rain, mist, dawn, dusk } = mix;
     const { width: w, height: h } = frame;
     const light = sunlight(frame, time, night);
+    const early = dawn + dusk;
+    const ridge = Math.min(
+      light.ridge,
+      h * (0.48 - 0.18 * mix.places.ladakh - 0.14 * mix.places.goa),
+    );
+    // At sunrise emerge in the east. Only travel across the sky once the
+    // daylight phase begins. Carry the arc above the typography at noon.
+    const daylight = 1 - night + 0.32 * dawn + 0.44 * dusk;
+    const east = daylight > 0 ? dawn / daylight : 0;
+    const noon = 4 * east * (1 - east);
+    const short = w >= 831 && h < 485;
+    const set = Math.min(ridge - h * 0.054, h * (w < 640 ? 0.24 : 0.36));
+    light.x += (w - 2 * light.x) * east;
+    light.y += (set - light.y) * early;
+    light.y += (h * 0.055 - light.y) * noon;
+    if (short) light.x += (0.5 - east) * w * 0.3 * early;
     const clear = Math.max(0, 1 - storm - rain * 0.94 - mist * 0.78);
-    const day = Math.max(0, 1 - night * 1.67);
+    const day = Math.min(1, Math.max(0, 1 - night * 1.67 + 0.57 * early));
     const darkness = Math.max(0, (night - 0.48) / 0.52);
     const radius = Math.max(6, Math.min(h * 0.021, w * 0.026));
     const aboveHills = (y: number) =>
-      Math.max(0, Math.min(1, (light.ridge - y - radius) / (h * 0.025)));
+      Math.max(0, Math.min(1, (ridge - y - radius) / (h * 0.025)));
     ctx.save();
     if (light.twilight > 0) {
       const horizon = ctx.createLinearGradient(0, 0, 0, h);
-      horizon.addColorStop(0, "#301b48");
-      horizon.addColorStop(0.3, "#ab5966");
-      horizon.addColorStop(0.56, "#ff9145");
+      horizon.addColorStop(
+        0,
+        `rgb(${48 - dawn * 11} ${27 + dawn * 44} ${72 + dawn * 48})`,
+      );
+      horizon.addColorStop(
+        0.3,
+        `rgb(${171 + dusk * 48} ${89 + dawn * 59} ${102 + dawn * 65})`,
+      );
+      horizon.addColorStop(
+        0.56,
+        `rgb(255 ${145 + 43 * dawn - 20 * dusk} ${69 + 57 * dawn})`,
+      );
       horizon.addColorStop(0.76, "#ffba601a");
       horizon.addColorStop(1, "transparent");
-      ctx.globalAlpha = light.twilight * (0.25 + 0.35 * clear);
+      ctx.globalAlpha = light.twilight * (0.26 + 0.26 * clear + early * 0.04);
       ctx.fillStyle = horizon;
       ctx.fillRect(0, 0, w, h);
+      // Low sun warms the river and land below the horizon as well.
+      ctx.globalAlpha = early * (0.11 + 0.18 * clear);
+      ctx.globalCompositeOperation = "overlay";
+      const morning = early ? dawn / early : 0;
+      ctx.fillStyle = `rgb(255 ${130 + 63 * morning} ${46 + 85 * morning})`;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
     }
     if (clear * darkness > 0) {
@@ -94,7 +126,7 @@ export function makeSky() {
         -span * (0.095 + 0.093 * Math.sin(time / 300)),
         0,
         span,
-        light.ridge,
+        ridge,
       );
       const size = radius * 1.14;
       bloom(ctx, x, y, size * 16, size * 14, "130 170 241", 0.29);

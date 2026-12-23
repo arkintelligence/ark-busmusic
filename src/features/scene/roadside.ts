@@ -1,5 +1,6 @@
 import { amber, bloom, lamp, surface, warm, type Context } from "./optics";
 import { daylightAlpha, moonlit, vergeStrip } from "./vergeTexture";
+import { mountainPass } from "./vergeLadakh";
 import { randomStream, type Place } from "./world";
 
 type PlaceWeights = Record<Place, number>;
@@ -24,11 +25,50 @@ function steel(
   ctx.fillRect(x, y, w, h);
 }
 
+function riverside(ctx: Context, width: number, spacing: number) {
+  // The handrail runs behind the salt-stained stonework.
+  steel(ctx, 0, -82, width, 6);
+  steel(ctx, 0, -52, width, 4);
+  const random = randomStream(1984);
+  for (let x = 67; x < width; x += spacing) {
+    ctx.save();
+    ctx.translate(x, -19);
+    ctx.rotate((random() - 0.5) * 0.042);
+    ctx.fillStyle = "#281e17a8";
+    ctx.fillRect(-41, -4, 63, 4);
+    ctx.fillStyle = "#f4e8c8";
+    ctx.fillRect(-16, -75, 32, 74);
+    ctx.fillStyle = "#ae3d2e";
+    ctx.fillRect(-16, -62, 32, 21);
+    ctx.fillRect(-16, -19, 32, 18);
+    ctx.fillStyle = "#38261e68";
+    ctx.fillRect(-16, -75, 11, 74);
+    ctx.fillRect(-16, -74, 32, 6);
+    ctx.fillStyle = "#c8b79c";
+    ctx.fillRect(-20, -79, 40, 6);
+    ctx.fillStyle = "#fff6dc";
+    ctx.fillRect(-20, -80, 40, 2);
+    for (let i = 0; i < 52; i++) {
+      ctx.fillStyle = i % 2 ? "#f9e9b954" : "#5b311c57";
+      ctx.fillRect(random() * 28 - 16, -1 - random() * 69, 4, -random() * 9);
+    }
+    ctx.restore();
+  }
+}
+
+const runs = {
+  bombay: { spacing: 212, count: 10 },
+  munnar: { spacing: 212, count: 10 },
+  jaisalmer: { spacing: 470, count: 5 },
+  goa: { spacing: 274, count: 9 },
+  ladakh: { spacing: 420, count: 7 },
+};
+
 // Surface detail lives in world space, baked once per run of rail. Vertical
 // joints, bolts, chipped paint and mineral streaks pass at the post speed.
 function buildBarrier(place: Place) {
-  const spacing = place === "jaisalmer" ? 470 : 212;
-  const width = spacing * (place === "jaisalmer" ? 5 : 10);
+  const { spacing, count } = runs[place];
+  const width = spacing * count;
   const ctx = surface(width, 100);
   const random = randomStream(1847);
   ctx.translate(0, 116);
@@ -82,6 +122,10 @@ function buildBarrier(place: Place) {
       ctx.fillStyle = "#d6691e";
       ctx.fillRect(x - 5, -95, 9, 7);
     }
+  } else if (place === "goa") {
+    riverside(ctx, width, spacing);
+  } else if (place === "ladakh") {
+    mountainPass(ctx, width, spacing);
   } else {
     // Cast concrete markers with rounded, irregular tops, buried in the verge.
     for (let x = 48; x < width; x += spacing) {
@@ -154,6 +198,8 @@ function buildVerge() {
     bombay: buildBarrier("bombay"),
     munnar: buildBarrier("munnar"),
     jaisalmer: buildBarrier("jaisalmer"),
+    goa: buildBarrier("goa"),
+    ladakh: buildBarrier("ladakh"),
   };
 }
 let materials: ReturnType<typeof buildVerge> | undefined;
@@ -234,5 +280,7 @@ export function paintVerge(
   scene.bombay(ctx, left, right, travel, weights.bombay, dusk);
   scene.munnar(ctx, left, right, travel, weights.munnar, dusk);
   scene.jaisalmer(ctx, left, right, travel, weights.jaisalmer, dusk);
+  scene.goa(ctx, left, right, travel, weights.goa, dusk);
+  scene.ladakh(ctx, left, right, travel, weights.ladakh, dusk);
   return exposure;
 }

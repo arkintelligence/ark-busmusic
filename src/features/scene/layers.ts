@@ -69,8 +69,9 @@ export function cloudBank(image: HTMLImageElement) {
 // different distances. The foreground's soft edge follows the terrain.
 export function surroundings(source: HTMLImageElement, place: Place) {
   const terrain = panoramaStrip(strip(source, 0, 1));
-  const sky = panoramaStrip(soften(strip(source, 0, 0.47), 0.64, 1));
-  const shore = place === "bombay";
+  const skyLimit = place === "ladakh" ? 0.305 : place === "goa" ? 0.405 : 0.47;
+  const sky = panoramaStrip(soften(strip(source, 0, skyLimit), 0.74, 1));
+  const shore = place === "bombay" || place === "goa";
   const near = shore
     ? null
     : panoramaStrip(soften(strip(source, 0.82, 1), 0.8, 0.03));
@@ -83,7 +84,7 @@ export function surroundings(source: HTMLImageElement, place: Place) {
   ) => {
     const { width, height } = frame;
     terrain(ctx, width, rect);
-    const skyHeight = rect.height * 0.47;
+    const skyHeight = rect.height * skyLimit;
     const skyWidth = rect.width * 1.05;
     sky(ctx, width, {
       x: -time * skyWidth * 0.008,

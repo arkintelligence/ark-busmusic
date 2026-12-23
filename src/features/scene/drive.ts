@@ -8,6 +8,7 @@ import { paintVerge } from "./roadside";
 import { createTrees } from "./trees";
 import { createWeather } from "./weather";
 import { metresPerSecond } from "./world";
+import type { makeCoachRenderer } from "./coach3d/renderer";
 
 export type DriveSettings = Trip & {
   honking: boolean;
@@ -44,6 +45,7 @@ export function startDrive(
   root: HTMLElement,
   read: () => DriveSettings,
   still: boolean,
+  createModel?: typeof makeCoachRenderer,
 ) {
   const canvas = root.querySelector<HTMLCanvasElement>(".driving")!;
   const air = root.querySelector<HTMLCanvasElement>(".atmosphere")!;
@@ -51,14 +53,24 @@ export function startDrive(
   const vehicle = root.querySelector<HTMLImageElement>(".coach-anchor")!;
   const ctx = canvas.getContext("2d");
   if (!ctx || !vehicle.naturalWidth) return;
-  const coach = prepareCoach(vehicle, root);
-  const reflection = makeReflection(coach.day);
+  let model: ReturnType<typeof makeCoachRenderer> | undefined;
+  try {
+    model = createModel?.(root, vehicle);
+  } catch (error) {
+    console.warn(
+      "Using canvas coach because WebGL initialization failed",
+      error,
+    );
+  }
+  let fallback: ReturnType<typeof prepareCoach> | undefined;
+  let reflection: ReturnType<typeof makeReflection> | undefined;
   const grain = makeAsphalt();
   const panorama = createPanorama(root);
   panorama.resize();
   const trees = createTrees(root);
   const expose = createExposure(read().journey);
   let view = viewGeometry(canvas, vehicle);
+  model?.resize(view.scale * 1000, view.density);
   let weather = createWeather(air, road, vehicle);
   let honk = 0,
     time = 0;
@@ -95,8 +107,26 @@ export function startDrive(
       wet,
     );
     ctx.translate(6 * Math.sin(time * 0.79) + 2 * Math.sin(time * 1.6), 0);
-    paintContact(ctx, reflection, wet, night, distance);
-    drawCoach(ctx, coach, time, distance, night, wet, fog, exposure, honk, mix);
+    if (
+      !model?.draw(ctx, time, distance, night, wet, fog, exposure, honk, mix)
+    ) {
+      // Preserve the trip on devices with WebGL2 blocked or temporarily lost.
+      fallback ??= prepareCoach(vehicle, root);
+      reflection ??= makeReflection(fallback.day);
+      paintContact(ctx, reflection, wet, night, distance);
+      drawCoach(
+        ctx,
+        fallback,
+        time,
+        distance,
+        night,
+        wet,
+        fog,
+        exposure,
+        honk,
+        mix,
+      );
+    }
     weather(time, dt, mix);
   };
 
@@ -138,6 +168,7 @@ export function startDrive(
   };
   const observer = new ResizeObserver(() => {
     view = viewGeometry(canvas, vehicle);
+    model?.resize(view.scale * 1000, view.density);
     panorama.resize();
     weather = createWeather(air, road, vehicle);
     refresh();
@@ -152,6 +183,7 @@ export function startDrive(
     refresh,
     stop() {
       pause();
+      model?.dispose();
       observer.disconnect();
       document.removeEventListener("visibilitychange", refresh);
     },

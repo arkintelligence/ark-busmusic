@@ -18,7 +18,9 @@ const PRINT_WIDTH = RIGHT - LEFT;
 const INK = "#20130b";
 const MUTED = "#6f6256";
 const services = {
+  dawn: { name: "DAWN SERVICE", departure: "06:15", sky: "#6d475c" },
   day: { name: "DAY SERVICE", departure: "09:15", sky: "#643721" },
+  dusk: { name: "DUSK SERVICE", departure: "18:15", sky: "#83391e" },
   night: { name: "NIGHT SERVICE", departure: "23:15", sky: "#132337" },
 };
 

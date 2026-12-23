@@ -11,9 +11,12 @@ function grade(sky: HTMLElement, mix: Exposure) {
   const { night, storm, rain, mist, places } = mix;
   const daylight = 1 - night;
   const crossing =
-    2 * (1 - places.munnar ** 2 - places.bombay ** 2 - places.jaisalmer ** 2);
+    2 *
+    (1 - Object.values(places).reduce((sum, value) => sum + value * value, 0));
   const brightness =
     1 -
+    mix.dawn * 0.08 -
+    mix.dusk * 0.16 -
     mist * 0.055 -
     rain * (0.04 + daylight * 0.16) -
     storm * (0.18 + daylight * 0.17);
@@ -47,7 +50,7 @@ export function createPanorama(root: HTMLElement) {
   );
   const weather = sky.querySelector<HTMLImageElement>(".cloud-source")!;
   const layers: (ReturnType<typeof surroundings> | undefined)[] = [];
-  const departed = { bombay: 0, munnar: 0, jaisalmer: 0 };
+  const departed = { bombay: 0, munnar: 0, jaisalmer: 0, goa: 0, ladakh: 0 };
   const cloud = weather.naturalWidth ? cloudBank(weather) : null;
   const heavens = makeSky();
   const harbour = makeHarbour();
@@ -135,12 +138,9 @@ export function createPanorama(root: HTMLElement) {
       ctx.globalAlpha = 1;
     }
     harbour(ctx, frame, time, mix, light);
-    if (places.munnar > 0) {
-      valleyMist(
-        time,
-        places.munnar * (0.32 + mist * 0.34 + rain * 0.13),
-        night,
-      );
+    const valley = places.munnar + 0.56 * places.ladakh + 0.26 * places.goa;
+    if (valley > 0) {
+      valleyMist(time, valley * (0.32 + mist * 0.34 + rain * 0.13), night);
       if (night < 1) {
         // Slowly passing cloud shadows stretch across the valley.
         bloom(
@@ -150,12 +150,15 @@ export function createPanorama(root: HTMLElement) {
           w * 0.52,
           h * 0.23,
           "19 38 49",
-          0.3 * places.munnar * (1 - night) * (1 - storm),
+          0.3 * valley * (1 - night) * (1 - storm),
         );
       }
     }
-    if (places.jaisalmer > 0) {
-      const dust = places.jaisalmer * (1 - night) * (1 - rain - storm);
+    if (places.jaisalmer + places.ladakh > 0) {
+      const dust =
+        (places.jaisalmer + places.ladakh * 0.3) *
+        (1 - night) *
+        (1 - rain - storm);
       bloom(
         ctx,
         w * (0.44 + 0.45 * Math.cos(time * 0.23)),

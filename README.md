@@ -1,6 +1,10 @@
 # Ark Intelligence
 
-A browser music player from [Ark Intelligence](https://arkintelligence.in/). Pick a playlist and ride through Bombay, Munnar and Jaisalmer. The scenery changes automatically, or you can choose a location, time of day and weather from the menu below the logo.
+A browser music player from [Ark Intelligence](https://arkintelligence.in/). Pick a playlist and take a 1990s road trip through Bombay, Goa, Munnar, Jaisalmer and Ladakh.
+
+Open the scenery menu below the logo to choose a location, dawn, day, dusk or night, and clear skies, mist, rain or a storm. Picking a setting switches the trip to Manual. Select Auto to continue from your current view. Stops last 30 to 45 seconds and a full trip takes 15 minutes and 22 seconds.
+
+The coach uses Three.js and WebGL 2. Browsers without WebGL 2 use a lighter canvas animation. The player respects your system's reduced motion preference.
 
 ## Run locally
 

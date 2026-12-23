@@ -1,8 +1,13 @@
-import { places, lights, type Journey } from "../journey/journey.ts";
+import {
+  places,
+  photoLights,
+  photoLight,
+  type Journey,
+} from "../journey/journey.ts";
 import type { Atmosphere } from "./weather";
 
 export const plates = places.flatMap((place) =>
-  lights.map((light) => ({
+  photoLights.map((light) => ({
     place,
     light,
     url: `/journey/${place}-${light}.webp`,
@@ -10,20 +15,30 @@ export const plates = places.flatMap((place) =>
 );
 
 type Blend = Atmosphere & {
+  dawn: number;
+  dusk: number;
   views: number[];
   places: Record<Journey["place"], number>;
 };
 
+const darkness = { dawn: 0.32, day: 0, dusk: 0.44, night: 1 };
+
+function weights(value: (place: Journey["place"]) => number) {
+  return Object.fromEntries(
+    places.map((p) => [p, value(p)]),
+  ) as Blend["places"];
+}
+
 function single(journey: Journey): Blend {
   const { light, weather, place } = journey;
   return {
-    views: plates.map((p) => Number(p.place === place && p.light === light)),
-    places: {
-      bombay: Number(place === "bombay"),
-      munnar: Number(place === "munnar"),
-      jaisalmer: Number(place === "jaisalmer"),
-    },
-    night: Number(light === "night"),
+    views: plates.map((p) =>
+      Number(p.place === place && p.light === photoLight(light)),
+    ),
+    places: weights((p) => Number(place === p)),
+    dawn: Number(light === "dawn"),
+    dusk: Number(light === "dusk"),
+    night: darkness[light],
     rain: Number(weather === "rain"),
     storm: Number(weather === "storm"),
     mist: Number(weather === "mist"),
@@ -34,7 +49,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (x: number) => Math.min(1, x * x * x * (x * (6 * x - 15) + 10));
 
 // All contributions sum to one, including when the destination is changed
-// halfway through a dissolve. Faster sky and slower rain give the air depth.
+// halfway through a dissolve. Allow weather to settle slightly after the view.
 export function createExposure(initial: Journey) {
   let destination = initial;
   let start = single(initial);
@@ -56,7 +71,7 @@ export function createExposure(initial: Journey) {
       end = single(journey);
       destination = journey;
       elapsed = 0;
-      duration = automatic ? (moving ? 5.8 : relighting ? 7 : 5) : 2.25;
+      duration = automatic ? (moving ? 10 : relighting ? 16 : 12) : 3.6;
     }
     elapsed += dt;
     if (still || elapsed >= duration) {
@@ -64,15 +79,13 @@ export function createExposure(initial: Journey) {
       return current;
     }
     const position = elapsed / duration;
-    const image = smooth(Math.min(1, position * 1.08));
-    const air = smooth(position);
+    const image = smooth(position);
+    const air = smooth(position - 0.07 * Math.sin(Math.PI * position));
     current = {
       views: start.views.map((weight, i) => mix(weight, end.views[i], image)),
-      places: {
-        bombay: mix(start.places.bombay, end.places.bombay, image),
-        munnar: mix(start.places.munnar, end.places.munnar, image),
-        jaisalmer: mix(start.places.jaisalmer, end.places.jaisalmer, image),
-      },
+      places: weights((p) => mix(start.places[p], end.places[p], image)),
+      dawn: mix(start.dawn, end.dawn, image),
+      dusk: mix(start.dusk, end.dusk, image),
       night: mix(start.night, end.night, image),
       rain: mix(start.rain, end.rain, air),
       storm: mix(start.storm, end.storm, air),

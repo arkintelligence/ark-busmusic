@@ -11,23 +11,34 @@ function stop(
   return { journey: { place, light, weather }, seconds };
 }
 
-// Two passes around the route put each town in both light conditions.
-// A location change always keeps the sun on the same side of the horizon.
+// Keep the sky unchanged when crossing into a new landscape. Each sunrise
+// and sunset plays out in order, including at the loop back to Bombay.
 export const itinerary = [
-  stop("bombay", "night", "rain", 11),
-  stop("munnar", "night", "mist", 13),
-  stop("munnar", "day", "mist", 12),
-  stop("munnar", "day", "clear", 11),
-  stop("jaisalmer", "day", "clear", 15),
-  stop("jaisalmer", "night", "clear", 14),
-  stop("bombay", "night", "clear", 12),
-  stop("bombay", "day", "clear", 13),
-  stop("bombay", "day", "rain", 11),
-  stop("munnar", "day", "storm", 15),
-  stop("munnar", "night", "storm", 14),
-  stop("jaisalmer", "night", "mist", 13),
-  stop("jaisalmer", "day", "mist", 13),
-  stop("bombay", "day", "mist", 14),
+  stop("bombay", "night", "rain", 30),
+  stop("goa", "night", "mist", 32),
+  stop("goa", "dawn", "mist", 36),
+  stop("goa", "day", "clear", 43),
+  stop("munnar", "day", "clear", 40),
+  stop("munnar", "day", "rain", 35),
+  stop("munnar", "dusk", "rain", 36),
+  stop("munnar", "night", "storm", 33),
+  stop("munnar", "night", "mist", 30),
+  stop("jaisalmer", "night", "clear", 40),
+  stop("jaisalmer", "dawn", "clear", 35),
+  stop("jaisalmer", "day", "clear", 44),
+  stop("ladakh", "day", "clear", 45),
+  stop("ladakh", "dusk", "clear", 38),
+  stop("ladakh", "night", "clear", 41),
+  stop("ladakh", "dawn", "mist", 37),
+  stop("munnar", "dawn", "mist", 34),
+  stop("bombay", "dawn", "rain", 33),
+  stop("bombay", "day", "rain", 38),
+  stop("bombay", "day", "clear", 43),
+  stop("bombay", "dusk", "clear", 34),
+  stop("goa", "dusk", "clear", 37),
+  stop("jaisalmer", "dusk", "clear", 36),
+  stop("jaisalmer", "night", "mist", 34),
+  stop("bombay", "night", "clear", 38),
 ];
 
 export function restoreTrip(saved: unknown, reduced = false): Trip {
@@ -45,7 +56,7 @@ export function chooseScene(trip: Trip, patch: Partial<Journey>): Trip {
   return { automatic: false, journey: restoreJourney(patch, trip.journey) };
 }
 
-// A manual detour can end at any of the 24 presets. Rejoin at the same
+// A manual detour can end at any of the presets. Rejoin at the same
 // location and time of day, keeping the chosen view for a complete stop.
 export function routeFrom({ place, light, weather }: Journey) {
   const matches = (item: (typeof itinerary)[number]) =>

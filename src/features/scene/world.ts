@@ -19,6 +19,8 @@ const landmarks = {
   bombay: { focus: 0.11, depth: 2500 },
   munnar: { focus: 0.84, depth: 1900 },
   jaisalmer: { focus: 0.26, depth: 1540 },
+  goa: { focus: 0.1, depth: 1740 },
+  ladakh: { focus: 0.18, depth: 3800 },
 };
 
 function landscapeHeight(width: number, height: number) {
@@ -38,11 +40,17 @@ export function landscapeFrame(
   const coast = place === "bombay";
   const horizon = night ? 0.757 : 0.693;
   const shore = h * 0.696;
+  const highlands = place === "ladakh";
   const height = Math.max(
-    landscapeHeight(w, h),
+    highlands
+      ? h
+      : Math.min(landscapeHeight(w, h), place === "goa" ? h * 1.11 : Infinity),
     coast ? Math.max(shore / horizon, (h - shore) / (1 - horizon)) : 0,
   );
-  const width = Math.max(w * 1.26, height * (1672 / 941));
+  const width = Math.max(
+    w * 1.26,
+    height * (place === "goa" ? 2.02 : 1672 / 941),
+  );
   const y = coast ? Math.min(0, shore - height * horizon) : h - height;
   const offset = (width - w) * (w < h * 1.4 ? skyline.focus : 0.24);
   const x = -offset - projection(frame)(travelled, skyline.depth);

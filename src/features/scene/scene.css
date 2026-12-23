@@ -4,7 +4,7 @@
   --dock-bottom: calc(clamp(18px, 5.3svh, 48px) + env(safe-area-inset-bottom));
   --deck-height: 150px;
   --air-gap: clamp(32px, 8.8svh, 96px);
-  --coach-width: min(87vw, 55svh, 590px);
+  --coach-width: min(84vw, 55svh, 590px);
   --coach-center: 50%;
   --tyre-line: calc(var(--dock-bottom) + var(--deck-height) + var(--air-gap));
 }
@@ -13,7 +13,7 @@
   :root {
     --dock-bottom: clamp(66px, 10.6svh, 136px);
     --deck-height: 98px;
-    --coach-width: min(62vw, 63svh, 890px);
+    --coach-width: min(65vw, 66svh, 890px);
   }
 }
 

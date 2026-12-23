@@ -2,6 +2,7 @@ import { bloom, lamp, warm, type Context } from "./optics";
 import type { Exposure } from "./exposure";
 import {
   projection,
+  landscapeFrame,
   randomStream,
   wrap,
   type Frame,
@@ -81,11 +82,13 @@ export function makeHarbour() {
   ) => {
     const { width: w, height: h } = frame;
     const { night, storm, mist, rain } = mix;
-    const visibility =
-      mix.places.bombay * (1 - mist * 0.52 - storm * 0.48 - rain * 0.3);
+    const coast = mix.places.bombay + mix.places.goa;
+    const visibility = coast * (1 - mist * 0.52 - storm * 0.48 - rain * 0.3);
     if (visibility < 0.001) return;
     const project = projection(frame);
-    const waterline = h * 0.702;
+    const river = h - landscapeFrame(frame, "goa", false, 0).height * 0.185;
+    const waterline =
+      (mix.places.goa * river + mix.places.bombay * h * 0.702) / coast;
     // Each reflection stays below its own light as day fades into night.
     const clear = Math.max(0, 1 - storm - rain - 0.7 * mist);
     ctx.save();
@@ -121,7 +124,9 @@ export function makeHarbour() {
           w + 54,
         ) - 27;
       const y =
-        waterline + v * h * 0.296 + Math.cos(f * 0.36) * depth * 0.22 * swell;
+        waterline +
+        v * (h - waterline) +
+        Math.cos(f * 0.36) * depth * 0.22 * swell;
       const strength = Math.max(0, Math.sin(f + Math.sin(f * 0.33)));
       if (strength < 0.1) continue;
       const spread = h * 0.027 * depth;

@@ -1,5 +1,12 @@
-export const places = ["bombay", "munnar", "jaisalmer"] as const;
-export const lights = ["day", "night"] as const;
+export const places = [
+  "bombay",
+  "munnar",
+  "jaisalmer",
+  "goa",
+  "ladakh",
+] as const;
+export const lights = ["dawn", "day", "dusk", "night"] as const;
+export const photoLights = ["day", "night"] as const;
 export const conditions = ["clear", "mist", "rain", "storm"] as const;
 
 export type Journey = {
@@ -7,6 +14,11 @@ export type Journey = {
   light: (typeof lights)[number];
   weather: (typeof conditions)[number];
 };
+
+// Sunrise and sunset use the daylight landscape with their own lighting.
+export function photoLight(light: Journey["light"]) {
+  return light === "night" ? "night" : "day";
+}
 
 const defaultJourney: Journey = {
   place: "bombay",

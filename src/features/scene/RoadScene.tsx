@@ -1,5 +1,5 @@
 import { memo, useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import { places } from "../journey/journey";
+import { places, photoLight } from "../journey/journey";
 import { startDrive, type DriveSettings } from "./drive";
 import { plates } from "./exposure";
 import { trees } from "./trees";
@@ -30,9 +30,20 @@ export const RoadScene = memo(function RoadScene(props: DriveSettings) {
     let live = true;
     // Decode each local texture once so transitions never wait for the network.
     const sources = Array.from(stage.querySelectorAll("img"));
-    Promise.allSettled(sources.map((source) => source.decode())).then(() => {
+    Promise.all([
+      Promise.allSettled(sources.map((source) => source.decode())),
+      import("./coach3d/renderer").catch((error) => {
+        console.warn("3D coach could not load", error);
+        return undefined;
+      }),
+    ]).then(([, model]) => {
       if (!live) return;
-      drive.current = startDrive(stage, () => settings.current, still);
+      drive.current = startDrive(
+        stage,
+        () => settings.current,
+        still,
+        model?.makeCoachRenderer,
+      );
     });
     return () => {
       live = false;
@@ -47,7 +58,8 @@ export const RoadScene = memo(function RoadScene(props: DriveSettings) {
         <div className="scenery-plates">
           {plates.map((plate) => {
             const initial =
-              first.place === plate.place && first.light === plate.light;
+              first.place === plate.place &&
+              photoLight(first.light) === plate.light;
             return (
               <img
                 key={plate.url}

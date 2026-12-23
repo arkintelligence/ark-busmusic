@@ -110,7 +110,7 @@ function drawBeam(ctx: Context, power: number, fog: number) {
   ctx.restore();
 }
 
-function drawSpray(
+export function drawSpray(
   ctx: Context,
   x: number,
   time: number,
@@ -151,7 +151,7 @@ function drawSpray(
   ctx.restore();
 }
 
-function suspension(position: number) {
+export function suspension(position: number) {
   // Effective sprung response to undulations of different wavelengths.
   // Both axles sample the same profile separated by the actual wheelbase.
   return (

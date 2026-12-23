@@ -283,12 +283,26 @@ html:not([lang="en"]) :is(.track-count, .route-line h2) {
     width: 16px;
   }
 }
-@media (min-width: 640px) and (max-height: 700px) {
+@media (min-width: 640px) and (max-height: 765px) {
   .hero h1 {
     font-size: min(9vw, 12svh);
   }
   .hero-actions {
     margin-top: 14px;
+  }
+}
+@media (min-width: 831px) and (min-height: 681px) and (max-height: 765px) {
+  .hero {
+    padding-block: 52px 20px;
+  }
+}
+@media (max-width: 410px) and (max-height: 590px) and (orientation: portrait) {
+  .hero {
+    padding-top: 116px;
+  }
+  .track-count {
+    font-size: 9px;
+    letter-spacing: 0.32em;
   }
 }
 @media (max-height: 620px) {
